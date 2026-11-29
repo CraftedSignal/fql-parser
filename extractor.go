@@ -243,7 +243,9 @@ func DeduplicateConditions(conditions []Condition) []Condition {
 // that filters on event_simpleName (e.g. "crowdstrike_processrollup2"), or ""
 // when no event type filter is present. Only a positive equality (`:`, `=`
 // or the wildcard-hinted `:*`) names an event type; negative, comparison and
-// text-match operators do not.
+// text-match operators do not. This is a first-positive-condition/first-alternative
+// heuristic, not proof that every matching event has one type. Typed nonstring
+// operands are excluded; nil RHS retains the legacy string projection.
 func GetEventTypeFromConditions(result *ParseResult) string {
 	if result == nil {
 		return ""
@@ -258,9 +260,9 @@ func GetEventTypeFromConditions(result *ParseResult) string {
 		default:
 			continue
 		}
-		value := c.Value
-		if len(c.Alternatives) > 0 {
-			value = c.Alternatives[0]
+		value, valid := eventTypeConditionValue(c)
+		if !valid {
+			continue
 		}
 		value = strings.TrimSpace(strings.ToLower(value))
 		if value == "" || strings.ContainsAny(value, "*?") {
@@ -269,4 +271,38 @@ func GetEventTypeFromConditions(result *ParseResult) string {
 		return "crowdstrike_" + value
 	}
 	return ""
+}
+
+// eventTypeConditionValue reads only the first alternative, preserving the
+// helper's historical heuristic. Typed syntax takes precedence over legacy
+// projections. Inspecting at most one list edge also bounds caller-owned cycles.
+func eventTypeConditionValue(condition Condition) (string, bool) {
+	operand := condition.RHS
+	if operand == nil {
+		if len(condition.Alternatives) > 0 {
+			return condition.Alternatives[0], true
+		}
+		return condition.Value, true
+	}
+	if operand.Kind == OperandList {
+		if operand.Value != "" || len(operand.Items) == 0 {
+			return "", false
+		}
+		operand = &operand.Items[0]
+	}
+	if len(operand.Items) != 0 {
+		return "", false
+	}
+	switch operand.Kind {
+	case OperandString:
+		return operand.Value, true
+	case OperandBare:
+		// These spellings are native primitive operands, never bare names.
+		if operand.Value == "null" || operand.Value == "true" || operand.Value == "false" || signedNumber(operand.Value) {
+			return "", false
+		}
+		return operand.Value, true
+	default:
+		return "", false
+	}
 }

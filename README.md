@@ -125,6 +125,18 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
   `LogicalOp` and keeps the first occurrence unchanged, so it is not a general
   Boolean expression simplifier. Returned conditions are shallow copies and
   share `Alternatives` slices and `RHS` with their first input occurrences.
+- `GetEventTypeFromConditions` keeps its historical first-positive-equality,
+  first-alternative heuristic; it does not prove a unique type across Boolean
+  branches or alternatives. With typed `RHS`, only a direct string or bare name,
+  or the first such item in a list, can name an event. Numbers, booleans, null,
+  unknown kinds and unsupported selected operand shapes are skipped. The helper
+  never searches later list items for a string. Explicit strings such as `'null'`
+  remain strings, while native `null` cannot become `crowdstrike_null`. Typed
+  values take precedence over legacy `Value`/`Alternatives`; a nil `RHS` retains
+  their old behavior for manually constructed or older serialized results.
+  Only the selected direct operand is inspected, without recursive traversal;
+  supplied metadata and its source text are not authenticated. This distinction
+  follows the [FQL guide's operand data types](https://developer.crowdstrike.com/api-reference/falcon-query-language/).
 - `ExtractConditions` never panics and never hangs: input size and nesting
   depth are bounded, extraction is wrapped in a recover guard, and parse
   problems are reported in `ParseResult.Errors` while extraction continues
