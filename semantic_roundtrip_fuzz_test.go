@@ -10,7 +10,7 @@ import (
 func FuzzSemanticRoundTrip(f *testing.F) {
 	for _, s := range []string{
 		`a:'x'+(b:1,c:['x','y'])`,
-		`hostname:*'host*'`, `hostname:* 'host*'`,
+		`hostname:*'host*'`, `hostname:* 'host*'`, `name:~*'*PROD*'`, `name:~*!'*PROD*'`,
 		`NOT (f:'a',f:'b')`, `NOT a:1`, `NOT NOT a:1`, `NOT NOT NOT !a:1`, `first 'second'`,
 		`name:['Linux','Windows']+score:>=10`,
 		`x:'a\'b'+y:"c\\d"`, `a[0]:true OR b:-2.5e+3`,

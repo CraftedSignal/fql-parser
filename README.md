@@ -33,8 +33,13 @@ Classic property/operator syntax follows the [official Falcon FQL guide](https:/
 and the quoted pattern in Value; the hint must touch the opening quote. Bare
 `hostname:*` remains a value comparison, so `hostname:* 'term'` is that
 comparison followed by an implicit-AND search term.
-A hint anywhere else, as in `hostname:!*'prod*'` or inside a list, is reported
-as an error.
+The [official CrowdStrike provider guide](https://github.com/CrowdStrike/terraform-provider-crowdstrike/blob/main/docs/guides/falcon-query-language.md)
+also documents `name:~*'*PROD*'` and `name:~*!'*PROD*'` for
+case-insensitive wildcard matching and its negation. These complete operators
+must touch the quoted value; their raw spellings remain `:~*` and `:~*!`,
+with `CaseInsensitive` set. They retain wildcard semantics rather than the
+endpoint-dependent text matching of `:~`. Other combined hints, as in
+`hostname:!*'prod*'` or inside a list, are reported as errors.
 API endpoint restrictions can differ, especially for list combinations.
 
 ## Usage
@@ -78,7 +83,7 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
 ## Semantics
 
 - Operators are reported **raw** (`:`, `=`, `~`, `!:`, `!~`, `!=`, `>`, `>=`,
-  `<`, `<=`, classic `:!`, `:~`, `:!~`, `:>`, `:>=`, `:<`, `:<=`, and `:*`); only `!field` prefixes and `NOT` fold into `Condition.Negated`.
+  `<`, `<=`, classic `:!`, `:~`, `:!~`, `:>`, `:>=`, `:<`, `:<=`, `:*`, `:~*`, and `:~*!`); only `!field` prefixes and `NOT` fold into `Condition.Negated`.
   Consumers decide semantic normalization.
 - Flat conditions are a best-effort view of grouped Boolean expressions. Use
   `AnalyzeQuery.Expression` when exact grouping and negation matter; for example,

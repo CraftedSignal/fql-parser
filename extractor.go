@@ -17,7 +17,7 @@ type Condition struct {
 	Value           string   `json:"value"`
 	RHS             *Operand `json:"rhs,omitempty"`
 	Negated         bool     `json:"negated"`
-	CaseInsensitive bool     `json:"case_insensitive,omitempty"` // ~ text-match operators
+	CaseInsensitive bool     `json:"case_insensitive,omitempty"` // ~ text-match and ~* wildcard operators
 	LogicalOp       string   `json:"logical_op"`                 // "AND" or "OR" connecting to the previous condition
 	Alternatives    []string `json:"alternatives,omitempty"`     // list values and merged same-field ORs
 	// Bracketed records source RHS brackets, including empty lists. It does not
@@ -172,7 +172,7 @@ func (ex *extractor) mergeSameFieldOr(or *OrExpr, negated bool, connector string
 		// A union of negative comparisons is not a negated positive union.
 		// Keep outer NOT handling separate from each leaf's own polarity.
 		switch c.Operator {
-		case "!:", "!=", "!~", ":!", ":!~":
+		case "!:", "!=", "!~", ":!", ":!~", ":~*!":
 			return Condition{}, false
 		}
 		conds = append(conds, c)

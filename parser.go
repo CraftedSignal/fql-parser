@@ -333,7 +333,23 @@ func (p *parser) parseCondition() Expr {
 		case TokenBang:
 			p.next()
 			op += "!"
-		case TokenTilde, TokenNTilde, TokenGT, TokenGTE, TokenLT, TokenLTE:
+		case TokenTilde:
+			tilde := p.next()
+			op += "~"
+			// ~* and ~*! are complete wildcard operators. Consume them
+			// only when every operator byte and the quoted value touch;
+			// separated stars remain ordinary text-match values.
+			if star := p.cur(); star.Type == TokenWord && star.Text == "*" && star.Pos == tilde.End {
+				if p.peekType(1) == TokenString && p.tokens[p.pos+1].Pos == star.End {
+					p.next()
+					op += "*"
+				} else if p.peekType(1) == TokenBang && p.tokens[p.pos+1].Pos == star.End && p.peekType(2) == TokenString && p.tokens[p.pos+2].Pos == p.tokens[p.pos+1].End {
+					p.next()
+					p.next()
+					op += "*!"
+				}
+			}
+		case TokenNTilde, TokenGT, TokenGTE, TokenLT, TokenLTE:
 			op += operatorText(p.next().Type)
 		case TokenWord:
 			// A bare star remains an ordinary value unless a quoted value
