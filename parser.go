@@ -338,7 +338,7 @@ func (p *parser) parseCondition() Expr {
 		case TokenWord:
 			// A bare star remains an ordinary value unless a quoted value
 			// follows it, in which case it is the classic wildcard hint.
-			if p.cur().Text == "*" && p.peekType(1) == TokenString {
+			if p.cur().Text == "*" && p.peekType(1) == TokenString && p.tokens[p.pos+1].Pos == p.cur().End {
 				p.next()
 				op += "*"
 			}
