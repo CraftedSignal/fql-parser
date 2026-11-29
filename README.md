@@ -17,6 +17,11 @@ comparison operators, parenthesized groups, `| command(args)` pipes, plus
 Event Search conveniences (space-adjacent implicit AND, `=` as an equality
 spelling, `AND`/`OR`/`NOT` keywords).
 
+Quote keyword spellings such as `'NOT'` for literal free-text searches. An
+unquoted `NOT` requires a following operand. Keyword field names (including
+indexed paths) and comparison values remain supported, such as `NOT[0]:'on'`
+and `status:NOT`.
+
 LogScale / CrowdStrike Query Language (CQL) — the pipe-based Humio language —
 is a different, much larger language and is **out of scope**.
 
