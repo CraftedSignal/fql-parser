@@ -15,7 +15,9 @@ This library targets **classic FQL**: `field:'value'` conditions, `+` (AND) and
 `,` (OR) connectives, `!` negation, `[...]` value lists, `~` text matches,
 comparison operators, parenthesized groups, `| command(args)` pipes, plus
 Event Search conveniences (space-adjacent implicit AND, `=` as an equality
-spelling, `AND`/`OR`/`NOT` keywords).
+spelling, `AND`/`OR`/`NOT` keywords). Implicit AND requires whitespace
+between terms; glued operands such as `hostname:'prod*'junk` produce a
+diagnostic rather than silently becoming a comparison plus free-text search.
 
 Quote keyword spellings such as `'NOT'` for literal free-text searches. An
 unquoted `NOT` requires a following operand. Keyword field names (including

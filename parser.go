@@ -188,6 +188,9 @@ func (p *parser) parseAnd(depth int) Expr {
 			p.next()
 			terms = append(terms, p.parseUnary(depth))
 		case p.startsUnary():
+			if p.pos > 0 && t.Pos == p.tokens[p.pos-1].End {
+				p.errorf("expected whitespace or Boolean separator before %q", t.Text)
+			}
 			// Space-adjacent terms are an implicit AND (Event Search style):
 			// event_simpleName=ProcessRollup2 FileName=cmd.exe
 			terms = append(terms, p.parseUnary(depth))
