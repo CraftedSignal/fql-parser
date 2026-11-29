@@ -161,7 +161,7 @@ func (p *parser) parseExpr(depth int) Expr {
 	terms := []Expr{first}
 	for {
 		t := p.cur()
-		if t.Type == TokenComma || (t.Type == TokenWord && strings.EqualFold(t.Text, "OR")) {
+		if t.Type == TokenComma || (t.Type == TokenWord && strings.EqualFold(t.Text, "OR") && p.conditionOperatorIndex() < 0) {
 			p.next()
 			terms = append(terms, p.parseAnd(depth))
 			continue
@@ -184,7 +184,7 @@ func (p *parser) parseAnd(depth int) Expr {
 		case t.Type == TokenPlus:
 			p.next()
 			terms = append(terms, p.parseUnary(depth))
-		case t.Type == TokenWord && strings.EqualFold(t.Text, "AND"):
+		case t.Type == TokenWord && strings.EqualFold(t.Text, "AND") && p.conditionOperatorIndex() < 0:
 			p.next()
 			terms = append(terms, p.parseUnary(depth))
 		case p.startsUnary():
@@ -206,8 +206,9 @@ func (p *parser) startsUnary() bool {
 	case TokenBang, TokenLParen, TokenString:
 		return true
 	case TokenWord:
-		// OR/AND keywords are handled by the callers, not new terms.
-		return !isBooleanKeyword(p.cur().Text)
+		// A keyword immediately followed by a field operator starts a condition.
+		// Standalone OR/AND keywords are handled by the callers.
+		return !isBooleanKeyword(p.cur().Text) || p.conditionOperatorIndex() >= 0
 	}
 	return false
 }

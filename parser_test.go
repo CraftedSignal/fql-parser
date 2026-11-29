@@ -268,3 +268,51 @@ func TestParseExpressionTrailing(t *testing.T) {
 		t.Fatal("expected trailing-input error from ParseExpression")
 	}
 }
+
+func TestParseAdjacentBooleanKeywordFields(t *testing.T) {
+	for _, field := range []string{"AND", "OR", "and", "or"} {
+		for _, operator := range []string{":", "=", ":>=", "!:"} {
+			query := "a:1 " + field + operator + "2"
+			expr := mustParse(t, query).Expr
+			conjunction, ok := expr.(*AndExpr)
+			if !ok || len(conjunction.Terms) != 2 {
+				t.Fatalf("%q: expected two adjacent conditions, got %#v", query, expr)
+			}
+			condition, ok := conjunction.Terms[1].(*ConditionExpr)
+			if !ok || condition.Field != field || condition.Operator != operator || condition.Value.Scalar != "2" {
+				t.Fatalf("%q: unexpected second condition %#v", query, conjunction.Terms[1])
+			}
+		}
+	}
+}
+
+func TestParseKeywordConnectivesRemainOperators(t *testing.T) {
+	for _, keyword := range []string{"AND", "and", "OR", "or"} {
+		query := "a:1 " + keyword + " b:2"
+		expr := mustParse(t, query).Expr
+		var terms []Expr
+		switch x := expr.(type) {
+		case *AndExpr:
+			if keyword != "AND" && keyword != "and" {
+				t.Fatalf("%q: expected disjunction", query)
+			}
+			terms = x.Terms
+		case *OrExpr:
+			if keyword != "OR" && keyword != "or" {
+				t.Fatalf("%q: expected conjunction", query)
+			}
+			terms = x.Terms
+		default:
+			t.Fatalf("%q: unexpected expression %T", query, expr)
+		}
+		if len(terms) != 2 {
+			t.Fatalf("%q: expected two conditions", query)
+		}
+		for i, field := range []string{"a", "b"} {
+			condition, ok := terms[i].(*ConditionExpr)
+			if !ok || condition.Field != field {
+				t.Fatalf("%q: unexpected condition %#v", query, terms[i])
+			}
+		}
+	}
+}
