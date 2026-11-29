@@ -113,6 +113,35 @@ func TestParseKeywordOperators(t *testing.T) {
 	}
 }
 
+func TestParseRejectsBooleanOperatorsWithoutOperands(t *testing.T) {
+	for _, query := range []string{
+		`OR a:'1'`,
+		`AND a:'1'`,
+		`a:'1' + OR b:'2'`,
+		`a:'1' AND OR b:'2'`,
+		`!OR`,
+		`!AND`,
+	} {
+		if _, err := Parse(query); err == nil {
+			t.Errorf("expected an error for misplaced Boolean operator in %q", query)
+		}
+	}
+}
+
+func TestParseBooleanKeywordsAsFieldNames(t *testing.T) {
+	for _, field := range []string{"AND", "OR", "and", "or"} {
+		query := field + `:'value'`
+		condition, ok := mustParse(t, query).Expr.(*ConditionExpr)
+		if !ok || condition.Field != field {
+			t.Errorf("expected %q to parse as a field name, got %#v", field, condition)
+		}
+		condition, ok = mustParse(t, "!"+query).Expr.(*ConditionExpr)
+		if !ok || condition.Field != field || !condition.Negated {
+			t.Errorf("expected %q to parse as a negated field, got %#v", query, condition)
+		}
+	}
+}
+
 func TestParseGroupsAndPipes(t *testing.T) {
 	q := mustParse(t, `(RemotePort:445, RemotePort:3389) | timerange(24h)`)
 	if _, ok := q.Expr.(*GroupExpr); !ok {
@@ -237,5 +266,53 @@ func TestParseExpressionTrailing(t *testing.T) {
 	_, err := ParseExpression(`a:'1' | timerange(24h)`)
 	if err == nil {
 		t.Fatal("expected trailing-input error from ParseExpression")
+	}
+}
+
+func TestParseAdjacentBooleanKeywordFields(t *testing.T) {
+	for _, field := range []string{"AND", "OR", "and", "or"} {
+		for _, operator := range []string{":", "=", ":>=", "!:"} {
+			query := "a:1 " + field + operator + "2"
+			expr := mustParse(t, query).Expr
+			conjunction, ok := expr.(*AndExpr)
+			if !ok || len(conjunction.Terms) != 2 {
+				t.Fatalf("%q: expected two adjacent conditions, got %#v", query, expr)
+			}
+			condition, ok := conjunction.Terms[1].(*ConditionExpr)
+			if !ok || condition.Field != field || condition.Operator != operator || condition.Value.Scalar != "2" {
+				t.Fatalf("%q: unexpected second condition %#v", query, conjunction.Terms[1])
+			}
+		}
+	}
+}
+
+func TestParseKeywordConnectivesRemainOperators(t *testing.T) {
+	for _, keyword := range []string{"AND", "and", "OR", "or"} {
+		query := "a:1 " + keyword + " b:2"
+		expr := mustParse(t, query).Expr
+		var terms []Expr
+		switch x := expr.(type) {
+		case *AndExpr:
+			if keyword != "AND" && keyword != "and" {
+				t.Fatalf("%q: expected disjunction", query)
+			}
+			terms = x.Terms
+		case *OrExpr:
+			if keyword != "OR" && keyword != "or" {
+				t.Fatalf("%q: expected conjunction", query)
+			}
+			terms = x.Terms
+		default:
+			t.Fatalf("%q: unexpected expression %T", query, expr)
+		}
+		if len(terms) != 2 {
+			t.Fatalf("%q: expected two conditions", query)
+		}
+		for i, field := range []string{"a", "b"} {
+			condition, ok := terms[i].(*ConditionExpr)
+			if !ok || condition.Field != field {
+				t.Fatalf("%q: unexpected condition %#v", query, terms[i])
+			}
+		}
 	}
 }
