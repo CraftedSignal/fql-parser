@@ -107,8 +107,11 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
   grouping. `Parse` exposes the same exact source in `Value.Source`; `String()`
   remains a canonical rendering and may change that source spelling.
 - Positive same-field OR groups (`(f:'a', f:'b')`) and `[...]` lists surface as
-  one condition with `Alternatives`. Outer NOT may negate a positive OR union;
-  individually negated leaves and negative operators keep separate OR conditions.
+  one condition with `Alternatives` when the field names match exactly. Field
+  inventories also preserve distinct names with different case, in keeping with
+  the property-key case sensitivity documented by Falcon. Outer NOT may negate
+  a positive OR union; individually negated leaves and negative operators keep
+  separate OR conditions.
 - `Bracketed` records syntax independently of the raw operator, `Negated`, and
   `CaseInsensitive`; it does not define universal list evaluation. The
   [Falcon FQL guide](https://developer.crowdstrike.com/api-reference/falcon-query-language/)
@@ -118,7 +121,7 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
   endpoint semantics.
 - `DeduplicateConditions` is an opt-in predicate identity helper. It preserves
   literal bytes and ordered alternatives, matching flags, bracket provenance,
-  and pipe stage; field names retain case-insensitive identity. It ignores
+  and pipe stage; field names retain case-sensitive identity. It ignores
   `LogicalOp` and keeps the first occurrence unchanged, so it is not a general
   Boolean expression simplifier. Returned conditions are shallow copies and
   share `Alternatives` slices and `RHS` with their first input occurrences.
