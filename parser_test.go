@@ -119,6 +119,8 @@ func TestParseRejectsBooleanOperatorsWithoutOperands(t *testing.T) {
 		`AND a:'1'`,
 		`a:'1' + OR b:'2'`,
 		`a:'1' AND OR b:'2'`,
+		`!OR`,
+		`!AND`,
 	} {
 		if _, err := Parse(query); err == nil {
 			t.Errorf("expected an error for misplaced Boolean operator in %q", query)
@@ -132,6 +134,10 @@ func TestParseBooleanKeywordsAsFieldNames(t *testing.T) {
 		condition, ok := mustParse(t, query).Expr.(*ConditionExpr)
 		if !ok || condition.Field != field {
 			t.Errorf("expected %q to parse as a field name, got %#v", field, condition)
+		}
+		condition, ok = mustParse(t, "!"+query).Expr.(*ConditionExpr)
+		if !ok || condition.Field != field || !condition.Negated {
+			t.Errorf("expected %q to parse as a negated field, got %#v", query, condition)
 		}
 	}
 }

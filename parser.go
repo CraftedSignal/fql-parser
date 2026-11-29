@@ -223,11 +223,6 @@ func (p *parser) parseUnary(depth int) Expr {
 		return &SearchExpr{}
 	}
 	t := p.cur()
-	if t.Type == TokenWord && isBooleanKeyword(t.Text) && p.conditionOperatorIndex() < 0 {
-		p.errorf("unexpected Boolean operator %q", t.Text)
-		p.next()
-		return &SearchExpr{Term: t.Text}
-	}
 	if t.Type == TokenBang {
 		p.next()
 		// `!field:value` reads as a negated condition; `!(...)` as a negated group.
@@ -297,6 +292,9 @@ func (p *parser) parsePrimary(depth int) Expr {
 	case TokenWord:
 		if p.conditionOperatorIndex() >= 0 {
 			return p.parseCondition()
+		}
+		if isBooleanKeyword(t.Text) {
+			p.errorf("unexpected Boolean operator %q", t.Text)
 		}
 		p.next()
 		return &SearchExpr{Term: t.Text}
