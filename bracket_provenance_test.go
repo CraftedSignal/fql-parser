@@ -263,7 +263,6 @@ func TestDeduplicatePredicateMetadataAndOwnership(t *testing.T) {
 		})
 	}
 	first := base
-	first.Field = "NAME"
 	duplicate := base
 	duplicate.LogicalOp = "OR"
 	input := []Condition{first, duplicate}

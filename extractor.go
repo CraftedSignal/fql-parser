@@ -80,7 +80,7 @@ func extractConditionsFromParser(query string, p *parser, q *Query) (result *Par
 
 	seen := make(map[string]bool)
 	for _, c := range result.Conditions {
-		key := strings.ToLower(c.Field)
+		key := c.Field
 		if c.Field != "" && !seen[key] {
 			seen[key] = true
 			result.Fields = append(result.Fields, c.Field)
@@ -179,7 +179,7 @@ func (ex *extractor) mergeSameFieldOr(or *OrExpr, negated bool, connector string
 	}
 	first := conds[0]
 	for _, c := range conds[1:] {
-		if !strings.EqualFold(c.Field, first.Field) || c.Operator != first.Operator || c.Negated != first.Negated {
+		if c.Field != first.Field || c.Operator != first.Operator || c.Negated != first.Negated {
 			return Condition{}, false
 		}
 	}
@@ -210,7 +210,7 @@ type conditionIdentity struct {
 }
 
 // DeduplicateConditions removes duplicate predicates, preserving first-occurrence
-// order and field-name case normalization. Literal bytes and matching/stage metadata
+// order and exact field names. Literal bytes and matching/stage metadata
 // must agree. LogicalOp is ignored, so this is not a Boolean expression simplifier:
 // removing predicates can change arbitrary flat boolean topology. Results retain
 // shallow copies of first occurrences and share their Alternatives slices and RHS.
@@ -227,7 +227,7 @@ func DeduplicateConditions(conditions []Condition) []Condition {
 			alternatives.WriteString(value)
 		}
 		key := conditionIdentity{
-			field: strings.ToLower(c.Field), operator: c.Operator, value: c.Value,
+			field: c.Field, operator: c.Operator, value: c.Value,
 			alternatives: alternatives.String(), rhs: operandIdentity(c.RHS), negated: c.Negated,
 			caseInsensitive: c.CaseInsensitive, bracketed: c.Bracketed, pipeStage: c.PipeStage,
 		}
