@@ -353,19 +353,30 @@ func (p *parser) conditionOperatorIndex() int {
 		return -1
 	}
 	expectedPos := p.cur().Pos + len(p.cur().Text)
+	brackets := 0
 	for index := p.pos + 1; index < len(p.tokens); index++ {
 		token := p.tokens[index]
 		if token.Pos != expectedPos {
 			return -1
 		}
 		if isOperatorType(token.Type) {
+			if brackets != 0 {
+				return -1
+			}
 			return index
 		}
 		switch token.Type {
 		case TokenWord:
 			expectedPos = token.Pos + len(token.Text)
-		case TokenLBrack, TokenRBrack:
-			expectedPos = token.Pos + 1
+		case TokenLBrack:
+			brackets++
+			expectedPos = token.End
+		case TokenRBrack:
+			if brackets == 0 {
+				return -1
+			}
+			brackets--
+			expectedPos = token.End
 		default:
 			return -1
 		}
