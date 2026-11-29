@@ -236,7 +236,7 @@ func (p *parser) parseUnary(depth int) Expr {
 		}
 		return &NotExpr{X: p.parsePrimary(depth + 1)}
 	}
-	if t.Type == TokenWord && strings.EqualFold(t.Text, "NOT") && p.peekType(1) != TokenEOF && !isOperatorType(p.peekType(1)) {
+	if t.Type == TokenWord && strings.EqualFold(t.Text, "NOT") && p.peekType(1) != TokenEOF && p.conditionOperatorIndex() < 0 {
 		p.next()
 		return &NotExpr{X: p.parseUnary(depth + 1)}
 	}
