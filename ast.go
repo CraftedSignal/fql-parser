@@ -43,7 +43,7 @@ type GroupExpr struct {
 // ConditionExpr is a single field comparison, e.g. CommandLine:'*-enc*'.
 type ConditionExpr struct {
 	Field    string
-	Operator string // raw spelling, including classic :!, :~, :!~, :>, :>=, :<, :<=, :*
+	Operator string // raw spelling, including classic :!, :~, :!~, :>, :>=, :<, :<=, :*, :~*, :~*!
 	Value    Value
 	Negated  bool // leading ! on the field
 }
@@ -212,10 +212,10 @@ func ExprString(e Expr) string {
 	return sb.String()
 }
 
-// isTextMatchOperator recognizes both classic and convenience text matches.
+// isTextMatchOperator recognizes case-insensitive text and wildcard matches.
 func isTextMatchOperator(operator string) bool {
 	switch operator {
-	case "~", "!~", ":~", ":!~":
+	case "~", "!~", ":~", ":!~", ":~*", ":~*!":
 		return true
 	}
 	return false

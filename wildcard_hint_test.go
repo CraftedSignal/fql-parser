@@ -6,7 +6,8 @@ import (
 )
 
 // The wildcard hint belongs right after the property colon (property:*'v*').
-// Directly before a quote anywhere else it is reported, and the pattern stays
+// Apart from the documented ~* and ~*! operators, misplaced hints are
+// reported, and the pattern stays
 // the condition's value instead of becoming a match-anything star plus a
 // free-text search. A star separated from the next term is left alone.
 func TestMisplacedWildcardHintIsReported(t *testing.T) {
@@ -17,7 +18,7 @@ func TestMisplacedWildcardHintIsReported(t *testing.T) {
 		wantError bool
 	}{
 		{`a:!*'x*'`, ":!", []string{"x*"}, nil, true},
-		{`a:~*'x*'`, ":~", []string{"x*"}, nil, true},
+		{`a:~*'x*'`, ":~*", []string{"x*"}, nil, false},
 		{`a:!~*'x*'`, ":!~", []string{"x*"}, nil, true},
 		{`a!=*'x*'`, "!=", []string{"x*"}, nil, true},
 		{`a=*'x*'`, "=", []string{"x*"}, nil, true},
