@@ -170,6 +170,27 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
   problems are reported in `ParseResult.Errors` while extraction continues
   best-effort.
 
+## Classic API property-count check
+
+`ClassifyClassicAPIPropertyLimit(ctx, query)` is an opt-in check for the
+20-property ceiling documented by the [CrowdStrike FQL guide](https://developer.crowdstrike.com/api-reference/falcon-query-language/#data-types-and-restrictions).
+It examines field conditions in the parsed filter expression only; pipe
+arguments are excluded. It reports `within_limit` when field occurrences are
+at most 20, `exceeds_limit` when more than 20 case-insensitively distinct
+documented classic property paths establish a lower bound above 20, and
+`indeterminate` when repeated names or Event Search indexed/hash-prefixed paths
+leave the property count ambiguous. The result exposes both `Occurrences` and
+`DistinctClassicNames`. Parse errors are returned in `ParseErrors` with status
+`parse_error`. The parser's input-size and nesting bounds (`MaxInputSize` and
+`MaxDepth`) keep parsing finite; parsing itself is not context-interruptible.
+The context is checked before and after parsing and during the AST walk.
+
+This check does not claim that a complete query is valid. In particular, it
+does not validate dialect compatibility, Event Search extensions, endpoint
+schemas, operators, pipes, or collection-specific rules. Callers must perform
+those checks separately. `Parse`, `ExtractConditions`, and `AnalyzeQuery` do
+not apply this property-count check.
+
 ## Adopting bracket provenance
 
 Both bracketed RHS values and merged scalar ORs still populate `Value` and
