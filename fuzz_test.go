@@ -11,6 +11,9 @@ func FuzzFQLParser(f *testing.F) {
 		`field:[1, true, null, 'x']`,
 		``,
 		`field:'unterminated`,
+		`a:1 + | head()`,
+		`(a:1 OR ) + b:2 | head()`,
+		`a:1 AND AND b:2 OR OR c:3`,
 		`field:'é' + other:😀`,
 	} {
 		f.Add(query)
