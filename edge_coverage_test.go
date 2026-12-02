@@ -36,8 +36,12 @@ func TestExtractorRecoveryAndHelperEdges(t *testing.T) {
 	defer func() { extractHook = oldHook }()
 	extractHook = func(string) { panic("forced panic") }
 	result := ExtractConditions("anything")
-	if result == nil || len(result.Errors) == 0 || !strings.Contains(result.Errors[0], "internal extraction failure") {
+	if result == nil || !result.ExpressionIncomplete || len(result.Errors) == 0 || !strings.Contains(result.Errors[0], "internal extraction failure") {
 		t.Fatalf("expected panic recovery error, got %#v", result)
+	}
+	semantic := AnalyzeQuery("a:1")
+	if !semantic.ExpressionIncomplete || semantic.Expression != nil || len(semantic.Errors) == 0 {
+		t.Fatalf("expected incomplete semantic result after extraction failure, got %#v", semantic)
 	}
 
 	extractHook = nil
