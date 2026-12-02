@@ -406,14 +406,14 @@ func (p *parser) parseValue() Value {
 	case TokenLBrack:
 		p.next()
 		var list []Value
-		for p.cur().Type != TokenRBrack && p.cur().Type != TokenEOF {
+		for !isValueBoundary(p.cur().Type) && p.cur().Type != TokenRBrack {
 			list = append(list, p.parseScalar())
 			if p.cur().Type == TokenComma {
 				p.next()
 				if p.cur().Type == TokenRBrack || p.cur().Type == TokenEOF {
 					p.errorf("expected list value after ','")
 				}
-			} else if p.cur().Type != TokenRBrack && p.cur().Type != TokenEOF {
+			} else if p.cur().Type != TokenRBrack && !isValueBoundary(p.cur().Type) {
 				p.errorf("expected ',' or ']' after list value")
 			}
 		}
@@ -433,6 +433,12 @@ func (p *parser) parseValue() Value {
 	default:
 		return p.parseScalar()
 	}
+}
+
+// isValueBoundary identifies delimiters owned by an enclosing group or query.
+// Missing operands leave these tokens for their owning parser to consume.
+func isValueBoundary(tt TokenType) bool {
+	return tt == TokenEOF || tt == TokenRParen || tt == TokenPipe
 }
 
 func (p *parser) parseScalar() Value {
@@ -462,7 +468,9 @@ func (p *parser) parseScalar() Value {
 		return Value{}
 	default:
 		p.errorf("expected value, got %q", t.Text)
-		p.next()
+		if !isValueBoundary(t.Type) && t.Type != TokenComma && t.Type != TokenRBrack {
+			p.next()
+		}
 		return Value{}
 	}
 }
