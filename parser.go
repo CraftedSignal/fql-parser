@@ -3,6 +3,8 @@ package fql
 import (
 	"fmt"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 const (
@@ -338,6 +340,9 @@ func (p *parser) parseCondition() Expr {
 	}
 	field := strings.TrimSpace(p.input[p.cur().Pos:p.tokens[operatorIndex].Pos])
 	p.pos = operatorIndex
+	if !validPropertyPath(field) {
+		p.errorf("invalid property path %q", field)
+	}
 	op := operatorText(p.next().Type)
 	if op == ":" {
 		// Classic FQL puts an optional operator after the property colon.
@@ -374,6 +379,72 @@ func (p *parser) parseCondition() Expr {
 	}
 	value := p.parseValue()
 	return &ConditionExpr{Field: field, Operator: op, Value: value}
+}
+
+// validPropertyPath enforces classic FQL property identifiers while retaining
+// the parser's Event Search indexed-path extension. Each dotted property part
+// starts with a letter and continues with letters, digits, or underscores.
+// Balanced bracket segments remain opaque to preserve indexed-path syntax
+// accepted by this package; they may follow a property part or another index.
+func validPropertyPath(path string) bool {
+	// Event Search also permits a leading metadata marker. The event type
+	// helper has historically recognized #event_simpleName, and preserve its
+	// original field spelling in the AST and extracted condition.
+	path = strings.TrimPrefix(path, "#")
+	if path == "" {
+		return false
+	}
+	for offset := 0; offset < len(path); {
+		r, width := utf8.DecodeRuneInString(path[offset:])
+		if !unicode.IsLetter(r) {
+			return false
+		}
+		offset += width
+		for offset < len(path) {
+			r, width = utf8.DecodeRuneInString(path[offset:])
+			if unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_' {
+				offset += width
+				continue
+			}
+			break
+		}
+		for offset < len(path) && path[offset] == '[' {
+			depth := 0
+			closed := false
+			for offset < len(path) {
+				switch path[offset] {
+				case '[':
+					depth++
+				case ']':
+					depth--
+					offset++
+					if depth == 0 {
+						closed = true
+						break
+					}
+					continue
+				}
+				if closed {
+					break
+				}
+				offset++
+			}
+			if !closed {
+				return false
+			}
+		}
+		if offset == len(path) {
+			return true
+		}
+		if path[offset] != '.' {
+			return false
+		}
+		offset++
+		if offset == len(path) {
+			return false
+		}
+	}
+	return true
 }
 
 func (p *parser) conditionOperatorIndex() int {
