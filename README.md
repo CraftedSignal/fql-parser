@@ -200,3 +200,10 @@ AST and extraction results rather than counting template-generated queries.
 ## License
 
 AGPL-3.0 — see [LICENSE](LICENSE).
+
+`NormalizeQuery` strips complete outer three-backtick Markdown wrappers only
+when the closing marker occupies the final line outside a quoted value.
+Fence-looking text inside literals, unmatched markers, and markers followed by
+query text remain present for parsing; normalization never discards an authored
+suffix. Unknown opening info text retains its existing best-effort handling.
+Parsing and extraction do not call normalization automatically.

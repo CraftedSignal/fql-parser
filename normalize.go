@@ -14,12 +14,15 @@ func NormalizeQuery(query string) string {
 	// Typography first: a leading BOM or zero-width space would hide the fence.
 	q := strings.TrimSpace(normalizeTypography(query))
 
-	// Strip markdown code fences: ```fql\n...\n``` or ```\n...\n```
-	if strings.HasPrefix(q, "```") {
-		if end := strings.LastIndex(q, "```"); end >= 3 {
-			body := q[3:end]
+	// Strip only a complete outer Markdown wrapper. A marker embedded in a
+	// quoted value, or followed by authored query text, is not a closing fence.
+	if strings.HasPrefix(q, "```") && !strings.HasPrefix(q, "````") {
+		closingBreak := strings.LastIndexAny(q, "\r\n")
+		if closingBreak >= 3 && strings.TrimSpace(q[closingBreak+1:]) == "```" && fenceBodyQuotesClosed(q[3:closingBreak+1]) {
+			body := q[3 : closingBreak+1]
 			if nl := strings.IndexAny(body, "\r\n"); nl >= 0 {
-				// Drop the info string on the opening fence line.
+				// Drop the recognized language tag on the opening fence line.
+				// Unknown info text retains the existing best-effort behavior.
 				firstLine := strings.TrimSpace(body[:nl])
 				if firstLine == "" || isFenceInfoString(firstLine) {
 					lineEnd := nl + 1
@@ -34,6 +37,25 @@ func NormalizeQuery(query string) string {
 	}
 
 	return q
+}
+
+// A standalone marker inside an unterminated quoted value belongs to that
+// literal, not to the wrapper. Follow the lexer's quote/backslash boundaries
+// without allocating another token inventory during normalization.
+func fenceBodyQuotesClosed(body string) bool {
+	var quote byte
+	for i := 0; i < len(body); i++ {
+		if quote != 0 {
+			if body[i] == '\\' && i+1 < len(body) {
+				i++
+			} else if body[i] == quote {
+				quote = 0
+			}
+		} else if body[i] == '\'' || body[i] == '"' {
+			quote = body[i]
+		}
+	}
+	return quote == 0
 }
 
 func normalizeTypography(query string) string {
