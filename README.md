@@ -137,6 +137,27 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
   Only the selected direct operand is inspected, without recursive traversal;
   supplied metadata and its source text are not authenticated. This distinction
   follows the [FQL guide's operand data types](https://developer.crowdstrike.com/api-reference/falcon-query-language/).
+- `SyntacticExactEventTypeConstraint(query)` is a separate, conservative syntax
+  helper returning `(name, true)` only when the error-free, pipe-free filter
+  establishes one agreed constraint using `event_simpleName:['name']`.
+  The field spelling must match exactly, the raw operator must be `:`, and the
+  brackets must contain one quoted, nonempty/nonblank string without `*` or `?`.
+  Bare names, scalar strings, multiple list items and other operators provide
+  no evidence. AND retains agreeing evidence from its children; every OR branch
+  must establish the same name. NOT provides no evidence, and conflicting AND
+  names prevent a result even when nested. Unknown AND siblings do not erase an
+  otherwise established constraint. The returned decoded string keeps its exact
+  case and bytes, including surrounding whitespace; no `crowdstrike_` prefix is
+  added. Parsing obeys `MaxInputSize` and `MaxDepth`.
+
+  This reports filter syntax evidence based on the guide's documented
+  [singleton-bracket exact-match form](https://developer.crowdstrike.com/api-reference/falcon-query-language/#exact-matches).
+  It does not certify endpoint support, schema identity, satisfiability or a
+  runtime output type. All pipes are rejected. Unknown results must not be
+  treated as proof that no event-type constraint exists. For example,
+  `event_simpleName:['DnsRequest']+DomainName:'example.com'` returns `DnsRequest`,
+  while `event_simpleName:['DnsRequest'],DomainName:'example.com'` and scalar
+  `event_simpleName:'DnsRequest'` return unknown. The legacy heuristic is unchanged.
 - `ExtractConditions` never panics and never hangs: input size and nesting
   depth are bounded, extraction is wrapped in a recover guard, and parse
   problems are reported in `ParseResult.Errors` while extraction continues
