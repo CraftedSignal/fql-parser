@@ -299,6 +299,9 @@ func (p *parser) parsePrimary(depth int) Expr {
 		}
 		if isBooleanKeyword(t.Text) || strings.EqualFold(t.Text, "NOT") {
 			p.errorf("unexpected Boolean operator %q", t.Text)
+			// The surrounding conjunction/disjunction owns this separator.
+			// Leave it available so recovery retains the following operand.
+			return &SearchExpr{}
 		}
 		p.next()
 		return &SearchExpr{Term: t.Text}
@@ -313,6 +316,11 @@ func (p *parser) parsePrimary(depth int) Expr {
 
 	default:
 		p.errorf("unexpected token %q", t.Text)
+		// A missing Boolean operand must not consume a closing group, a
+		// pipeline delimiter, or a separator owned by parseAnd/parseExpr.
+		if isValueBoundary(t.Type) || t.Type == TokenPlus || t.Type == TokenComma {
+			return &SearchExpr{}
+		}
 		p.next()
 		return &SearchExpr{Term: t.Text}
 	}
