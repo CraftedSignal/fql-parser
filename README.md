@@ -88,6 +88,13 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
 - Flat conditions are a best-effort view of grouped Boolean expressions. Use
   `AnalyzeQuery.Expression` when exact grouping and negation matter; for example,
   `!(a:1+b:2)` cannot be reconstructed from the flat condition connectors.
+  Both extraction and analysis set `ExpressionIncomplete` when the filter
+  cannot be fully parsed or trailing input cannot be attributed safely. In that
+  case analysis omits `Expression`; flat conditions remain best-effort and
+  errors describe the problem. A diagnostic confined to a pipe command does
+  not by itself invalidate an intact filter. Check `Errors` for all diagnostics.
+  The new field on `ParseResult` and `SemanticQuery` may require callers using
+  unkeyed Go struct literals to switch to keyed literals.
   Bracketed RHS values retain their AST list shape. Extracted conditions and
   semantic leaves set `Condition.Bracketed` directly from source brackets,
   including singleton and empty lists. Scalars and merged scalar ORs leave it

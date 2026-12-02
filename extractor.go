@@ -35,12 +35,15 @@ type PipeInfo struct {
 
 // ParseResult is the full extraction output for a Falcon query.
 type ParseResult struct {
-	Conditions []Condition `json:"conditions"`
-	Searches   []string    `json:"searches,omitempty"` // bare free-text search terms
-	Pipes      []PipeInfo  `json:"pipes,omitempty"`
-	Commands   []string    `json:"commands,omitempty"` // pipe names in order
-	Fields     []string    `json:"fields,omitempty"`   // referenced fields, source order, deduped
-	Errors     []string    `json:"errors,omitempty"`
+	// ExpressionIncomplete marks a damaged or unparsed filter; flat conditions
+	// remain best-effort. Pipe-only diagnostics do not set this flag.
+	ExpressionIncomplete bool        `json:"expression_incomplete,omitempty"`
+	Conditions           []Condition `json:"conditions"`
+	Searches             []string    `json:"searches,omitempty"` // bare free-text search terms
+	Pipes                []PipeInfo  `json:"pipes,omitempty"`
+	Commands             []string    `json:"commands,omitempty"` // pipe names in order
+	Fields               []string    `json:"fields,omitempty"`   // referenced fields, source order, deduped
+	Errors               []string    `json:"errors,omitempty"`
 }
 
 // ExtractConditions parses a Falcon FQL query and extracts its conditions,
@@ -55,6 +58,7 @@ func extractConditionsFromParser(query string, p *parser, q *Query) (result *Par
 	defer func() {
 		if r := recover(); r != nil {
 			result.Errors = append(result.Errors, "internal extraction failure")
+			result.ExpressionIncomplete = true
 		}
 	}()
 	if extractHook != nil {
@@ -68,6 +72,7 @@ func extractConditionsFromParser(query string, p *parser, q *Query) (result *Par
 		q = p.parseQuery()
 	}
 	result.Errors = append(result.Errors, p.errors...)
+	result.ExpressionIncomplete = p.expressionIncomplete
 
 	if q.Expr != nil {
 		ex := &extractor{result: result}

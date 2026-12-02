@@ -2,13 +2,16 @@ package fql
 
 // SemanticQuery is the parser-owned semantic view of a Falcon query.
 type SemanticQuery struct {
-	Conditions []Condition         `json:"conditions,omitempty"`
-	Expression *SemanticExpression `json:"expression,omitempty"`
-	Searches   []string            `json:"searches,omitempty"`
-	Pipes      []PipeInfo          `json:"pipes,omitempty"`
-	Commands   []string            `json:"commands,omitempty"`
-	Fields     []string            `json:"fields,omitempty"`
-	Errors     []string            `json:"errors,omitempty"`
+	// ExpressionIncomplete means the authored filter was not fully parsed.
+	// Expression is withheld; flat conditions remain best-effort.
+	ExpressionIncomplete bool                `json:"expression_incomplete,omitempty"`
+	Conditions           []Condition         `json:"conditions,omitempty"`
+	Expression           *SemanticExpression `json:"expression,omitempty"`
+	Searches             []string            `json:"searches,omitempty"`
+	Pipes                []PipeInfo          `json:"pipes,omitempty"`
+	Commands             []string            `json:"commands,omitempty"`
+	Fields               []string            `json:"fields,omitempty"`
+	Errors               []string            `json:"errors,omitempty"`
 }
 
 // SemanticExpression preserves FQL boolean grouping and typed leaf nodes.
@@ -40,7 +43,10 @@ func AnalyzeQuery(query string) (result *SemanticQuery) {
 	result.Errors = append(result.Errors, p.errors...)
 	result.Errors = append(result.Errors, extracted.Errors...)
 	result.Errors = deduplicateSemanticStrings(result.Errors)
-	result.Expression = semanticExpressionFromExpr(parsed.Expr)
+	result.ExpressionIncomplete = extracted.ExpressionIncomplete
+	if !result.ExpressionIncomplete {
+		result.Expression = semanticExpressionFromExpr(parsed.Expr)
+	}
 	return result
 }
 

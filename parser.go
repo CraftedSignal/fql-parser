@@ -38,10 +38,11 @@ func ParseExpression(input string) (Expr, error) {
 }
 
 type parser struct {
-	tokens []Token
-	pos    int
-	errors []string
-	input  string
+	tokens               []Token
+	pos                  int
+	errors               []string
+	input                string
+	expressionIncomplete bool
 }
 
 func newParser(input string) *parser {
@@ -84,8 +85,10 @@ func (p *parser) errorf(format string, args ...any) {
 
 func (p *parser) parseQuery() *Query {
 	q := &Query{}
+	p.expressionIncomplete = len(p.errors) != 0
 	if p.cur().Type != TokenEOF && p.cur().Type != TokenPipe {
 		q.Expr = p.parseExpr(0)
+		p.expressionIncomplete = p.expressionIncomplete || len(p.errors) != 0
 	}
 	for p.cur().Type == TokenPipe {
 		p.next()
@@ -93,6 +96,7 @@ func (p *parser) parseQuery() *Query {
 	}
 	if p.cur().Type != TokenEOF {
 		p.errorf("unexpected trailing input starting at %q", p.cur().Text)
+		p.expressionIncomplete = true
 	}
 	return q
 }
