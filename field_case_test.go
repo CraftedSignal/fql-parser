@@ -30,3 +30,21 @@ func TestFieldIdentityPreservesCase(t *testing.T) {
 		t.Errorf("identical-property OR no longer merged: %+v", same)
 	}
 }
+
+func TestParsePreservesAuthoredPropertySpelling(t *testing.T) {
+	const query = `PLATFORM_NAME:'windows'`
+	parsed, err := Parse(query)
+	if err != nil {
+		t.Fatalf("Parse(%q): %v", query, err)
+	}
+	condition, ok := parsed.Expr.(*ConditionExpr)
+	if !ok {
+		t.Fatalf("parsed expression = %T, want *ConditionExpr", parsed.Expr)
+	}
+	if condition.Field != "PLATFORM_NAME" {
+		t.Errorf("AST field = %q, want authored spelling PLATFORM_NAME", condition.Field)
+	}
+	if got := parsed.String(); got != query {
+		t.Errorf("Parse(...).String() = %q, want authored spelling %q", got, query)
+	}
+}
