@@ -17,7 +17,13 @@ func NormalizeQuery(query string) string {
 		return query
 	}
 	// Typography first: a leading BOM or zero-width space would hide the fence.
-	q := strings.TrimSpace(normalizeTypography(query))
+	q := strings.TrimLeftFunc(normalizeTypography(query), unicode.IsSpace)
+	// Trailing whitespace belongs to an open literal, even when malformed.
+	// Inspect the normalized quote boundaries so smart-quote conversion stays
+	// idempotent and escaped quotes follow the same rules as fence handling.
+	if fenceBodyQuotesClosed(q) {
+		q = strings.TrimRightFunc(q, unicode.IsSpace)
+	}
 
 	// Strip only a complete outer Markdown wrapper. A marker embedded in a
 	// quoted value, or followed by authored query text, is not a closing fence.
