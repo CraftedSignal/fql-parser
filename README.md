@@ -170,6 +170,27 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
   problems are reported in `ParseResult.Errors` while extraction continues
   best-effort.
 
+## Sort expressions
+
+`ParseSortExpression(input)` parses one API sort parameter and returns a
+`SortExpression` with a typed `Direction` (`SortAscending` or
+`SortDescending`). It accepts the standard `property.asc` / `property.desc`
+syntax, the documented `sort:` prefix (for example `sort:hostname.asc`), and
+`property|direction` for APIs that accept the pipe separator. Nested property
+paths such as `posts.count.desc` are supported. The parser accepts uppercase
+property spelling, matching the guide's stated property normalization
+behavior, and requires lowercase `asc` or `desc` direction tokens. `Property`,
+`Separator`, `Prefixed`, and `Source` retain authored input spelling and
+syntax. `String()` renders current structured fields; after a field
+mutation it reflects that mutation while `Source` remains the original text.
+
+`ParseSortExpressionContext(ctx, input)` offers cancellation checks during
+bounded parsing. Inputs are limited by `MaxSortExpressionSize` (4096 bytes) and
+property paths by `MaxSortPropertyDepth` (64 components). The API parses exactly
+one property and direction; it does not validate whether a particular endpoint
+supports that property, separator, or sort direction. Filter parsing APIs and
+their behavior are unchanged.
+
 ## Classic API property-count check
 
 `ClassifyClassicAPIPropertyLimit(ctx, query)` is an opt-in check for the
