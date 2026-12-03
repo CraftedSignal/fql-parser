@@ -87,7 +87,10 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
   Consumers decide semantic normalization.
 - Flat conditions are a best-effort view of grouped Boolean expressions. Use
   `AnalyzeQuery.Expression` when exact grouping and negation matter; for example,
-  `!(a:1+b:2)` cannot be reconstructed from the flat condition connectors.
+  `a:1+(b:2,c:3)` cannot be reconstructed from the flat condition connectors.
+  Connectors within a negated AND/OR group are inverted according to De Morgan's
+  laws, but flattening still loses the parentheses needed to reproduce arbitrary
+  nested expressions.
   Both extraction and analysis set `ExpressionIncomplete` when the filter
   cannot be fully parsed or trailing input cannot be attributed safely. In that
   case analysis omits `Expression`; flat conditions remain best-effort and
