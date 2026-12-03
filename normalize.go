@@ -11,6 +11,11 @@ import (
 // quotes become ASCII quotes, and zero-width/non-breaking spaces are removed.
 // Text inside an ASCII-quoted value is kept as written.
 func NormalizeQuery(query string) string {
+	// Keep malformed input byte-for-byte so parser entry points can report it;
+	// ranging over invalid UTF-8 would silently replace bytes with U+FFFD.
+	if !utf8.ValidString(query) {
+		return query
+	}
 	// Typography first: a leading BOM or zero-width space would hide the fence.
 	q := strings.TrimSpace(normalizeTypography(query))
 

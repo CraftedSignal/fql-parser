@@ -29,6 +29,9 @@ func Parse(query string) (*Query, error) {
 // ParseExpression parses a standalone boolean filter expression (no pipes).
 func ParseExpression(input string) (Expr, error) {
 	p := newParser(input)
+	if len(p.errors) > 0 {
+		return nil, fmt.Errorf("%s", strings.Join(p.errors, "; "))
+	}
 	expr := p.parseExpr(0)
 	if p.cur().Type != TokenEOF {
 		p.errorf("unexpected trailing input starting at %q", p.cur().Text)
@@ -51,6 +54,11 @@ func newParser(input string) *parser {
 	p := &parser{input: input}
 	if len(input) > MaxInputSize {
 		p.errors = append(p.errors, fmt.Sprintf("input too large: %d bytes (max %d)", len(input), MaxInputSize))
+		p.tokens = []Token{{Type: TokenEOF}}
+		return p
+	}
+	if !utf8.ValidString(input) {
+		p.errors = append(p.errors, "query is not valid UTF-8")
 		p.tokens = []Token{{Type: TokenEOF}}
 		return p
 	}
