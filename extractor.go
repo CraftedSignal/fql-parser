@@ -112,6 +112,9 @@ func (ex *extractor) walk(e Expr, negated bool, connector string) {
 			conn := connector
 			if i > 0 {
 				conn = "OR"
+				if negated {
+					conn = "AND"
+				}
 			}
 			ex.walk(t, negated, conn)
 		}
@@ -120,6 +123,9 @@ func (ex *extractor) walk(e Expr, negated bool, connector string) {
 			conn := connector
 			if i > 0 {
 				conn = "AND"
+				if negated {
+					conn = "OR"
+				}
 			}
 			ex.walk(t, negated, conn)
 		}
