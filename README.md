@@ -115,10 +115,16 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
   remains a canonical rendering and may change that source spelling.
 - Positive same-field OR groups (`(f:'a', f:'b')`) and `[...]` lists surface as
   one condition with `Alternatives` when the field names match exactly. Field
-  inventories also preserve distinct names with different case, in keeping with
-  the property-key case sensitivity documented by Falcon. Outer NOT may negate
-  a positive OR union; individually negated leaves and negative operators keep
-  separate OR conditions.
+  inventories also preserve distinct names with different case. The parser
+  preserves property spelling as authored in `Parse`, `Condition.Field`, and
+  field inventories; this is source retention, not a claim about server-side
+  property identity. The [Falcon FQL guide](https://developer.crowdstrike.com/api-reference/falcon-query-language/)
+  says uppercase property submissions are converted to lowercase, but also
+  says property keys are typically case-sensitive; the guide notes that filter
+  behavior can vary by API collection. This package preserves case distinctions
+  in field-based merging and deduplication. Outer NOT may negate a positive OR
+  union; individually negated leaves and negative operators keep separate OR
+  conditions.
 - `Bracketed` records syntax independently of the raw operator, `Negated`, and
   `CaseInsensitive`; it does not define universal list evaluation. The
   [Falcon FQL guide](https://developer.crowdstrike.com/api-reference/falcon-query-language/)
