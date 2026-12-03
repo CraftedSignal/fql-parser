@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
@@ -76,6 +77,9 @@ func ParseSortExpressionContext(ctx context.Context, input string) (SortExpressi
 	}
 	if len(input) > MaxSortExpressionSize {
 		return SortExpression{}, fmt.Errorf("sort expression too large: %d bytes (max %d)", len(input), MaxSortExpressionSize)
+	}
+	if !utf8.ValidString(input) {
+		return SortExpression{}, fmt.Errorf("sort expression is not valid UTF-8")
 	}
 
 	body := input
