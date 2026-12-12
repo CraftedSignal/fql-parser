@@ -103,8 +103,9 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
   including singleton and empty lists. Scalars and merged scalar ORs leave it
   false; quoted text containing brackets does not set it.
 - `Condition.RHS` preserves authored operand syntax when parsing succeeds:
-  `Kind` distinguishes quoted strings, signed decimal integers, lowercase
-  `true`/`false`, lowercase `null`, other bare words, and lists. `Source` is the
+  `Kind` distinguishes quoted strings, numeric literals (signed integers, decimals
+  and exponent forms), lowercase `true`/`false`, lowercase `null`, other bare words,
+  and lists. `Source` is the
   exact operand text, including quote style, escapes, and internal list spacing.
   `Value` on a string is decoded; numbers retain their spelling, and null has
   an empty operand `Value`. Dates inside quotes remain strings. A nil `RHS` on
