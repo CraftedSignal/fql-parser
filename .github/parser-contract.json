@@ -11,7 +11,7 @@
     "resource_limits_test.go": "31588181cdbe9d25a9b3b63849477b0b313d2beaa09168d245852580c1fbdeab",
     "docs/FUZZING.md": "c7b37d63413080bdacee5e1ceb20f120619fcaa579b8ebd016b1b7ad3f569f1d",
     ".github/workflows/fuzz.yml": "794cea7e7d7c51e1e3dc852f2be7eb5a5bfffd5b41b15d825b0ca515a9604adc",
-    "AGENTS.md": "0774ef75bd97da5775ec45afeff4d801279e4c38153a2378fe7a15a429c978a6",
+    "AGENTS.md": "99591f82df062515ef83f3f7ac60c4f57e21f98139e722d3ee2d172e96bd522f",
     "expression_completeness_test.go": "1b3a40822f83f35a48a53a52c6fb32c1daef9f8eecf0d77fa54b0b93312f285c",
     "pipe_args_test.go": "d33bf8e57d83e7b3ba05b36e3e852f337d86b2749bbe55b21ac931d5de7b23e6",
     "classic_api_syntax_test.go": "212aaff7fc48291fa65652b7123abe4d85112cefa8c5f4912b4c70a1c5cdde10",
