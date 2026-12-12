@@ -42,9 +42,13 @@ func FuzzFQLParser(f *testing.F) {
 		_, _ = ParseExpression(input)
 		if result := ExtractConditions(input); result == nil {
 			t.Fatal("ExtractConditions returned a nil result")
+		} else if hasInternalExtractionFailure(result.Errors) {
+			t.Fatalf("ExtractConditions recovered an internal failure: %v", result.Errors)
 		}
 		if result := AnalyzeQuery(input); result == nil {
 			t.Fatal("AnalyzeQuery returned a nil result")
+		} else if hasInternalExtractionFailure(result.Errors) {
+			t.Fatalf("AnalyzeQuery recovered an internal failure: %v", result.Errors)
 		}
 		_ = NormalizeQuery(input)
 	})

@@ -39,7 +39,11 @@ func FuzzSemanticRoundTrip(f *testing.F) {
 		if !reflect.DeepEqual(withoutASTSource(q), withoutASTSource(round)) {
 			t.Fatalf("%q rendered %q changed AST: %#v != %#v", s, canonical, q, round)
 		}
-		before, after := withoutSemanticSource(AnalyzeQuery(s)), withoutSemanticSource(AnalyzeQuery(canonical))
+		before, after := AnalyzeQuery(s), AnalyzeQuery(canonical)
+		if hasInternalExtractionFailure(before.Errors) || hasInternalExtractionFailure(after.Errors) {
+			t.Fatalf("semantic round trip recovered an internal failure: before=%v after=%v", before.Errors, after.Errors)
+		}
+		before, after = withoutSemanticSource(before), withoutSemanticSource(after)
 		before.Expression = normalizeSemanticNot(before.Expression)
 		after.Expression = normalizeSemanticNot(after.Expression)
 		if !reflect.DeepEqual(before, after) {
