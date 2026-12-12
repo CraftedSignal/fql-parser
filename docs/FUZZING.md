@@ -8,6 +8,17 @@ release checks are unchanged.
 
 Targets: `FuzzFQLParser`, `FuzzSemanticRoundTrip`.
 
+Within the existing input bound, `FuzzFQLParser` directly calls the filter,
+extraction, analysis, normalization and separate `ParseSortExpression` APIs.
+Successful filter and sort parses must render and reparse with stable strings.
+Sort seeds cover dot, prefixed and nested pipe forms (`hostname.asc`,
+`sort:hostname.asc`, `posts.count|desc`); multicolumn and escaped inputs also
+exercise ordinary sort errors. Sort parsing has no recovered-panic diagnostic:
+an exposed panic fails the native fuzz target. These rendering checks establish
+representation stability, not Falcon endpoint meaning or execution equivalence.
+The existing extraction recovery checks and `FuzzSemanticRoundTrip` remain in
+place.
+
 Go 1.26.12 includes the fix for the fuzz coordinator race that could report a
 false `context deadline exceeded` when `-fuzztime` expires
 ([Go issue #75804](https://github.com/golang/go/issues/75804)).

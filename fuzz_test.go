@@ -15,6 +15,11 @@ func FuzzFQLParser(f *testing.F) {
 		`(a:1 OR ) + b:2 | head()`,
 		`a:1 AND AND b:2 OR OR c:3`,
 		`field:'é' + other:😀`,
+		`hostname.asc`,
+		`sort:hostname.asc`,
+		`posts.count|desc`,
+		`hostname.asc,platform.desc`,
+		`hostname\.asc`,
 	} {
 		f.Add(query)
 	}
@@ -36,6 +41,17 @@ func FuzzFQLParser(f *testing.F) {
 			}
 			if got := reparsed.String(); got != rendered {
 				t.Fatalf("canonical rendering is not stable: first %q, then %q", rendered, got)
+			}
+		}
+
+		if sortExpression, err := ParseSortExpression(input); err == nil {
+			rendered := sortExpression.String()
+			reparsed, err := ParseSortExpression(rendered)
+			if err != nil {
+				t.Fatalf("rendered valid sort expression %q failed to parse: %v", rendered, err)
+			}
+			if got := reparsed.String(); got != rendered {
+				t.Fatalf("sort rendering is not stable: first %q, then %q", rendered, got)
 			}
 		}
 
