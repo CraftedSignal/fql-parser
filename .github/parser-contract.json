@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "language": "fql",
+  "evidence_files": {
+    "README.md": "32f64870bd0e70a17225df0a5251a7699cac962d570848b00979c17fe56fb2c8",
+    "boolean_truth_table_test.go": "429a682a4a2959499d023039b7023ad2edaf7ba178aa05221b419b20cec80f00",
+    "operands_test.go": "d65fc4c9cc9f2928f5d2b032def6ce280b451bf904f31a3c82ad27332874682a",
+    "resource_limits_test.go": "31588181cdbe9d25a9b3b63849477b0b313d2beaa09168d245852580c1fbdeab",
+    "docs/FUZZING.md": "c7b37d63413080bdacee5e1ceb20f120619fcaa579b8ebd016b1b7ad3f569f1d",
+    ".github/workflows/fuzz.yml": "a80be9344459741cc4178ee13fd4f0b07cf819735d20c009bb2d531f50c70698"
+  },
+  "capabilities": [
+    {
+      "id": "fql.boolean",
+      "contract": "Classic FQL retains grouped Boolean meaning in AnalyzeQuery.Expression while flat conditions are best effort.",
+      "declared_status": "supported",
+      "doc_ref": "README.md:83-104 Semantics",
+      "evidence": [
+        {
+          "path": "boolean_truth_table_test.go",
+          "symbol": "TestBooleanSemanticTruthTables",
+          "what_it_asserts": "Compares authored and canonical query expressions against independent truth functions over all eight assignments for precedence, groups, NOT, De Morgan, implicit AND, contradiction and tautology."
+        }
+      ],
+      "evidence_strength": [
+        "semantic"
+      ],
+      "remaining_gap": "The inspected oracle deliberately covers present scalar string fields only; endpoint-specific list, missing-value and coercion semantics are not established."
+    },
+    {
+      "id": "fql.operands",
+      "contract": "Typed RHS metadata retains operand kind, authored source and ordered list/bracket provenance independently of legacy scalar projections.",
+      "declared_status": "supported",
+      "doc_ref": "README.md:105-119 Semantics",
+      "evidence": [
+        {
+          "path": "operands_test.go",
+          "symbol": "TestTypedScalarOperandsPreserveAuthoredSyntax",
+          "what_it_asserts": "Asserts AST source, quoted flag, decoded value and typed RHS through extraction, semantic analysis and JSON, including quoted/native booleans/null and numeric forms."
+        },
+        {
+          "path": "operands_test.go",
+          "symbol": "TestTypedListAndUnionProvenance",
+          "what_it_asserts": "Asserts mixed item kinds, ordered items, authored bracket Source and Bracketed versus synthetic scalar OR union source and original expression leaves."
+        }
+      ],
+      "evidence_strength": [
+        "shape"
+      ],
+      "remaining_gap": "Documentation now matches the tested integer, decimal and exponent source forms. These provenance assertions do not validate Falcon endpoint field types or execution semantics."
+    },
+    {
+      "id": "fql.scope-pipes",
+      "contract": "Classic FQL accepts command pipes and raw operator spellings, while LogScale/CQL and endpoint-specific semantic validation are outside the declared scope.",
+      "declared_status": "partial",
+      "doc_ref": "README.md:12-43 Dialect scope; 85-87 Semantics",
+      "evidence": [
+        {
+          "path": "README.md",
+          "symbol": "Dialect scope / Semantics",
+          "what_it_asserts": "Declares pipe syntax, preserves raw operators for consumers and explicitly excludes LogScale/CQL; endpoint restrictions vary."
+        }
+      ],
+      "evidence_strength": [
+        "none"
+      ],
+      "remaining_gap": "No pipe-command test was inspected within the three-file budget; accepted command syntax is not evidence that a Falcon endpoint executes it."
+    },
+    {
+      "id": "fql.incomplete",
+      "contract": "Malformed or safely unattributable filter text sets ExpressionIncomplete and withholds the semantic expression while preserving diagnostics and best-effort flat data.",
+      "declared_status": "supported",
+      "doc_ref": "README.md:88-100 Semantics",
+      "evidence": [
+        {
+          "path": "operands_test.go",
+          "symbol": "TestMalformedListHasNoAuthoritativeRHS",
+          "what_it_asserts": "Asserts an unterminated bracket list has an error, a recovered condition and nil authoritative RHS."
+        }
+      ],
+      "evidence_strength": [
+        "shape"
+      ],
+      "remaining_gap": "The inspected malformed-list assertion covers operand authority, not the complete ExpressionIncomplete matrix; the broader guarantee remains documentation evidence in this bounded inventory."
+    },
+    {
+      "id": "fql.resource",
+      "contract": "Extraction declares bounded input and nesting with panic recovery and best-effort diagnostic output.",
+      "declared_status": "supported",
+      "doc_ref": "README.md:178-181 Semantics",
+      "evidence": [
+        {
+          "path": "resource_limits_test.go",
+          "symbol": "TestUnaryNotNestingIsBounded",
+          "what_it_asserts": "Asserts Parse, ParseExpression and extraction reject MaxDepth+1 unary chains."
+        },
+        {
+          "path": "resource_limits_test.go",
+          "symbol": "TestUnaryNotAtDepthBoundaryPreservesNegation",
+          "what_it_asserts": "Asserts accepted boundary chain retains one negated condition."
+        },
+        {
+          "path": "resource_limits_test.go",
+          "symbol": "TestUnaryAndGroupNestingShareDepthBudget",
+          "what_it_asserts": "Asserts mixed group/unary overdepth fails and its partial AST can be rendered."
+        }
+      ],
+      "evidence_strength": [
+        "robustness"
+      ],
+      "remaining_gap": "Inspected tests substantiate nesting boundaries only; they are source assertions, not a newly measured no-hang or memory guarantee."
+    },
+    {
+      "id": "fql.automation",
+      "contract": "Documented corpus assertions and scheduled parser/semantic-roundtrip fuzz targets provide repeatable parsing and bounded semantic checks.",
+      "declared_status": "supported",
+      "doc_ref": "README.md:245-250 Query corpus; docs/FUZZING.md:Fuzzing",
+      "evidence": [
+        {
+          "path": "boolean_truth_table_test.go",
+          "symbol": "TestBooleanSemanticTruthTables",
+          "what_it_asserts": "Contains an independent Boolean oracle, not merely canonical string equality."
+        },
+        {
+          "path": "docs/FUZZING.md",
+          "symbol": "Fuzzing",
+          "what_it_asserts": "Documents FuzzFQLParser/FuzzSemanticRoundTrip, 60-second target runs, two workers, timeouts, preserved mutation corpora and failure replay."
+        }
+      ],
+      "evidence_strength": [
+        "semantic",
+        "robustness"
+      ],
+      "remaining_gap": "Fuzz target bodies and workflow execution results were not inspected; scheduled mutation and roundtrip identity alone do not establish service equivalence."
+    }
+  ],
+  "fuzz_targets": [
+    "FuzzFQLParser",
+    "FuzzSemanticRoundTrip"
+  ]
+}
