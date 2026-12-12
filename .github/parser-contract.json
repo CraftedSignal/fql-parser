@@ -1,14 +1,17 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "language": "fql",
+  "go_modules": [
+    "go.mod"
+  ],
   "evidence_files": {
     "README.md": "32f64870bd0e70a17225df0a5251a7699cac962d570848b00979c17fe56fb2c8",
     "boolean_truth_table_test.go": "429a682a4a2959499d023039b7023ad2edaf7ba178aa05221b419b20cec80f00",
     "operands_test.go": "d65fc4c9cc9f2928f5d2b032def6ce280b451bf904f31a3c82ad27332874682a",
     "resource_limits_test.go": "31588181cdbe9d25a9b3b63849477b0b313d2beaa09168d245852580c1fbdeab",
     "docs/FUZZING.md": "c7b37d63413080bdacee5e1ceb20f120619fcaa579b8ebd016b1b7ad3f569f1d",
-    ".github/workflows/fuzz.yml": "a80be9344459741cc4178ee13fd4f0b07cf819735d20c009bb2d531f50c70698",
-    "AGENTS.md": "9305cf9c54dfdddf258aaad24556eb3b96cb44cbca6029e30a1bdb36ec44fed5",
+    ".github/workflows/fuzz.yml": "794cea7e7d7c51e1e3dc852f2be7eb5a5bfffd5b41b15d825b0ca515a9604adc",
+    "AGENTS.md": "0774ef75bd97da5775ec45afeff4d801279e4c38153a2378fe7a15a429c978a6",
     "expression_completeness_test.go": "1b3a40822f83f35a48a53a52c6fb32c1daef9f8eecf0d77fa54b0b93312f285c",
     "pipe_args_test.go": "d33bf8e57d83e7b3ba05b36e3e852f337d86b2749bbe55b21ac931d5de7b23e6",
     "classic_api_syntax_test.go": "212aaff7fc48291fa65652b7123abe4d85112cefa8c5f4912b4c70a1c5cdde10",
