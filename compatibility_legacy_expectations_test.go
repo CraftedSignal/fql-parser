@@ -453,6 +453,12 @@ func TestLegacyMetamorphicControlMutants(t *testing.T) {
 	if legacySwapTreeOK(swapped.Expression) {
 		t.Error("AND mutant accepted")
 	}
+	swapped.Expression.Children[0].Operator = "or"
+	swapped.Expression.Children[0].Children[0].Condition.Negated = true
+	if legacySwapTreeOK(swapped.Expression) {
+		t.Error("negated leaf mutant accepted")
+	}
+
 	for _, c := range [][]Condition{ExtractConditions(q).Conditions, AnalyzeQuery(q).Conditions} {
 		if !legacySwapProjectionOK(c) {
 			t.Fatal("valid swap projection rejected")
@@ -473,10 +479,12 @@ func TestLegacyMetamorphicControlMutants(t *testing.T) {
 	}
 }
 func legacySwapProjectionOK(c []Condition) bool {
-	return len(c) == 1 && c[0].Field == "RemotePort" && c[0].Value == "3389" && !c[0].Bracketed && reflect.DeepEqual(c[0].Alternatives, []string{"3389", "445"}) && c[0].RHS != nil && reflect.DeepEqual(*c[0].RHS, Operand{Kind: OperandList, Items: []Operand{{Kind: OperandNumber, Source: "3389", Value: "3389"}, {Kind: OperandNumber, Source: "445", Value: "445"}}})
+	want := Condition{Field: "RemotePort", Operator: ":", Value: "3389", RHS: &Operand{Kind: OperandList, Items: []Operand{{Kind: OperandNumber, Source: "3389", Value: "3389"}, {Kind: OperandNumber, Source: "445", Value: "445"}}}, Alternatives: []string{"3389", "445"}}
+	return len(c) == 1 && reflect.DeepEqual(c[0], want)
 }
 func legacyScalarOK(c []Condition) bool {
-	return len(c) > 0 && c[0].Field == "event_platform" && c[0].Value == "Win" && !c[0].Bracketed && len(c[0].Alternatives) == 0 && c[0].RHS != nil && reflect.DeepEqual(*c[0].RHS, Operand{Kind: OperandString, Source: "'Win'", Value: "Win"})
+	want := Condition{Field: "event_platform", Operator: ":", Value: "Win", RHS: &Operand{Kind: OperandString, Source: "'Win'", Value: "Win"}}
+	return len(c) > 0 && reflect.DeepEqual(c[0], want)
 }
 func legacySwapTreeOK(e *SemanticExpression) bool {
 	if e == nil || e.Operator != "group" || len(e.Children) != 1 {
@@ -488,7 +496,8 @@ func legacySwapTreeOK(e *SemanticExpression) bool {
 	}
 	for i, value := range []string{"3389", "445"} {
 		leaf := node.Children[i]
-		if leaf == nil || leaf.Operator != "condition" || leaf.Condition == nil || leaf.Condition.Field != "RemotePort" || leaf.Condition.Value != value || leaf.Condition.RHS == nil || !reflect.DeepEqual(*leaf.Condition.RHS, Operand{Kind: OperandNumber, Source: value, Value: value}) {
+		want := Condition{Field: "RemotePort", Operator: ":", Value: value, RHS: &Operand{Kind: OperandNumber, Source: value, Value: value}}
+		if leaf == nil || leaf.Operator != "condition" || leaf.Condition == nil || !reflect.DeepEqual(*leaf.Condition, want) {
 			return false
 		}
 	}
@@ -504,6 +513,9 @@ func legacySwapTreeOK(e *SemanticExpression) bool {
 				return false, false
 			}
 			v, ok := atoms[n.Condition.Value]
+			if n.Condition.Negated {
+				v = !v
+			}
 			return v, ok
 		case "group":
 			if len(n.Children) != 1 {
