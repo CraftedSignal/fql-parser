@@ -201,6 +201,35 @@ one property and direction; it does not validate whether a particular endpoint
 supports that property, separator, or sort direction. Filter parsing APIs and
 their behavior are unchanged.
 
+`ParseSortSpecification(input)` parses a complete sort parameter with one or
+more comma-separated keys, including `name.desc,time.asc` as documented in the
+[CrowdStrike Workflows SDK](https://github.com/CrowdStrike/falconpy/blob/4cf8fb3424351c49cab9024c96fe24343cc8c0a4/src/falconpy/workflows.py#L1173).
+It returns a `SortSpecification` with ordered `Keys []SortKey` and one root
+`Prefixed` flag. Each key has `Property`, typed `Direction`, `Separator`, and
+`Source`; root `Source` retains the full authored input, and key `Source` retains
+its comma-delimited segment after removal of the optional leading `sort:`.
+Property case, separators, duplicate keys and key order are preserved. For
+example, `sort:Posts.Count|desc,time.asc` has two keys and one root prefix.
+
+`SortKey.String()` and `SortSpecification.String()` render current structured
+fields; reordering keys moves their rendering and clearing root `Prefixed`
+removes the prefix. Rendering is mechanical, without validation: an empty
+specification renders empty, and a prefixed empty specification renders `sort:`.
+All `Source` fields are exported, caller-writable authored metadata; parsing and
+changes to other fields never rewrite them.
+
+`ParseSortSpecificationContext(ctx, input)` accepts nil context and checks
+cancellation before validation, per key, during component scans and before
+publishing a result. Every error returns the exact zero `SortSpecification`
+with nil `Keys`, including errors in later keys. The existing 4096-byte limit
+covers the entire parameter including prefix and commas; the 64-component
+property depth limit applies separately to every key. The key grammar is shared
+with `ParseSortExpression`, whose single-key behavior and JSON remain unchanged.
+The aggregate API retains mixed separators and duplicates as parser metadata;
+it does not establish endpoint support, server ordering semantics, field
+eligibility, normalization, or execution equivalence. Both sort APIs are
+standalone; filter analysis and pipeline parsing do not consume them.
+
 ## Classic API property-count check
 
 `ClassifyClassicAPIPropertyLimit(ctx, query)` is an opt-in check for the
