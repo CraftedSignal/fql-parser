@@ -1,0 +1,111 @@
+{
+  "case_id": "provider-guide.md:46",
+  "upstream_case_id": "provider-guide:a8b500fff2c05505a5746c9992f87792a3c54ea0:L46",
+  "query": "!environment:'prod'",
+  "input_sha256": "6bfffc728414195cfa228f4c68c8fd2c12fe39a496bdbeb3cf6bc0ee8fc00545",
+  "classification": "control",
+  "provenance": "verified",
+  "source_evidence": {
+    "revision": "a8b500fff2c05505a5746c9992f87792a3c54ea0",
+    "path": "docs/guides/falcon-query-language.md",
+    "source_line": 46,
+    "source_line_text": "`!environment:'prod'`.",
+    "source_sha256": "8561e5e4872a5016c350219ebf88143867f8a562a91ba2adde061fa95cd93699",
+    "url": "https://github.com/CrowdStrike/terraform-provider-crowdstrike/blob/a8b500fff2c05505a5746c9992f87792a3c54ea0/docs/guides/falcon-query-language.md#L46"
+  },
+  "authored_expression": [
+    "negated_condition",
+    "prod"
+  ],
+  "authored_flat_projection": [
+    [
+      "prod",
+      "",
+      true
+    ]
+  ],
+  "guide_profile": "invalid_operator_placement",
+  "native_profile": "documented_unary_not_extension",
+  "expected_status": {
+    "errors": [],
+    "expression_incomplete": false,
+    "internal_failure": false,
+    "condition_count": 1,
+    "ExtractConditions.expression_present": false,
+    "AnalyzeQuery.expression_present": true
+  },
+  "expectations": {
+    "ExtractConditions": {
+      "expectation_id": "fql-guide-a8b500fff2c0-L46-ExtractConditions-v1",
+      "expected_raw_result": {
+        "conditions": [
+          {
+            "field": "environment",
+            "operator": ":",
+            "value": "prod",
+            "rhs": {
+              "kind": "string",
+              "source": "'prod'",
+              "value": "prod"
+            },
+            "negated": true,
+            "logical_op": "",
+            "pipe_stage": 0
+          }
+        ],
+        "fields": [
+          "environment"
+        ]
+      }
+    },
+    "AnalyzeQuery": {
+      "expectation_id": "fql-guide-a8b500fff2c0-L46-AnalyzeQuery-v1-projection-correction",
+      "expected_raw_result": {
+        "conditions": [
+          {
+            "field": "environment",
+            "operator": ":",
+            "value": "prod",
+            "rhs": {
+              "kind": "string",
+              "source": "'prod'",
+              "value": "prod"
+            },
+            "negated": true,
+            "logical_op": "",
+            "pipe_stage": 0
+          }
+        ],
+        "fields": [
+          "environment"
+        ],
+        "expression": {
+          "operator": "condition",
+          "condition": {
+            "field": "environment",
+            "operator": ":",
+            "value": "prod",
+            "rhs": {
+              "kind": "string",
+              "source": "'prod'",
+              "value": "prod"
+            },
+            "negated": true,
+            "logical_op": "",
+            "pipe_stage": 0
+          }
+        }
+      }
+    }
+  },
+  "claim": "complete public native syntax/provenance projection; no endpoint execution claim",
+  "correction_audit": {
+    "original_preserved_in": "independent-expectations.jsonl",
+    "authored_after_observation": true,
+    "reason": "Initial hypothesis used a generic NOT wrapper. README Semantics explicitly says !field folds into Condition.Negated; parser.go:237-254 independently corroborates this documented projection. A condition leaf with negated=true is the documented native representation. This correction is fixture-only, not a parser fix.",
+    "independent_review_required": true,
+    "source_anchor": "README.md:83-87",
+    "source_sha256": "20f769eed3deead93ed75b7286e6e2103df3f959f7ad9d2d28c224e33d89bfd3",
+    "guide_conformance": "invalid in pinned provider syntax; remains a native extension/profile mismatch, never a source-valid query"
+  }
+}

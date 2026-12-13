@@ -48,6 +48,8 @@ jobs:
       - name: Run tests
         env:
           FQL_COMPATIBILITY_RESULTS: compatibility/results.jsonl
+          FQL_GUIDE_RESULTS: compatibility/guide-results.jsonl
+          FQL_GUIDE_CONTROL_REPORT: compatibility/guide-profile-control.json
         run: |
           mkdir -p compatibility
           go test -race -count=1 ./...
@@ -57,6 +59,12 @@ jobs:
           python3 .parser-testkit/scripts/compatibility_report.py --root . \
             --manifest .github/real-query-corpus.json --results compatibility/results.jsonl \
             --output compatibility/report.json --revision "$(git rev-parse HEAD)" --gate inventory
+      - name: Official guide strict projection gate
+        if: always()
+        run: |
+          python3 .parser-testkit/scripts/compatibility_report.py --root . \
+            --manifest .github/fql-guide-corpus.json --results compatibility/guide-results.jsonl \
+            --output compatibility/guide-report.json --revision "$(git rev-parse HEAD)" --gate strict
       - name: Retain compatibility report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
