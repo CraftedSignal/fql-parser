@@ -74,6 +74,7 @@ var guideAPIs = []string{"ExtractConditions", "AnalyzeQuery"}
 
 const guideSourceSHA = "8561e5e4872a5016c350219ebf88143867f8a562a91ba2adde061fa95cd93699"
 const guideExpectedSHA = "658646f35eabdf12807595933a2d1d9795abaf2045ebeb036bb3c4c75b263f4b"
+const guideReviewSHA = "64b46989880c1a170198417ce19c93cd2d317c59194f4f6d4f9c4a01e73fb38f"
 const guideControlSHA = "d9df04b5fa2a334a4b90a67d94ef45a78b84c90cb53bf33985816059259c1da9"
 
 // rejectDuplicateJSON checks each object recursively before ordinary decoding.
@@ -165,7 +166,7 @@ func guideLoad(source, expectations, manifest, control []byte) ([]guideExpected,
 	if err := json.Unmarshal(manifest, &m); err != nil {
 		return nil, ctl, m, err
 	}
-	if m.SchemaVersion != 1 || m.Language != "fql" || len(m.SourceFiles) != 2 || m.SourceFiles["testdata/provider-guide.md"] != guideSourceSHA || m.SourceFiles["testdata/fql-guide-expectations.jsonl"] != guideExpectedSHA || len(m.Cases) != len(guideLines) {
+	if m.SchemaVersion != 1 || m.Language != "fql" || len(m.SourceFiles) != 3 || m.SourceFiles["testdata/fql-guide-expectations-review.json"] != guideReviewSHA || m.SourceFiles["testdata/provider-guide.md"] != guideSourceSHA || m.SourceFiles["testdata/fql-guide-expectations.jsonl"] != guideExpectedSHA || len(m.Cases) != len(guideLines) {
 		return nil, ctl, m, fmt.Errorf("manifest mismatch")
 	}
 	if err := rejectDuplicateJSON(control); err != nil {
@@ -365,6 +366,11 @@ func TestGuideIntegrityControls(t *testing.T) {
 			t.Errorf("%s accepted", name)
 		}
 	}
+	origReview := m.SourceFiles["testdata/fql-guide-expectations-review.json"]
+	m.SourceFiles["testdata/fql-guide-expectations-review.json"] = "modified"
+	b, _ := json.Marshal(m)
+	mustReject("review source pin", source, exp, b, ctl)
+	m.SourceFiles["testdata/fql-guide-expectations-review.json"] = origReview
 	changed := append([]byte(nil), source...)
 	changed[0] ^= 1
 	mustReject("guide byte", changed, exp, manifest, ctl)
@@ -390,7 +396,7 @@ func TestGuideIntegrityControls(t *testing.T) {
 		}
 	}
 	m.Cases = append(m.Cases, m.Cases[0])
-	b, _ := json.Marshal(m)
+	b, _ = json.Marshal(m)
 	mustReject("duplicate case", source, exp, b, ctl)
 	m.Cases = m.Cases[:len(m.Cases)-1]
 	m.Cases[0].APIs = []string{"ExtractConditions", "unknown"}
