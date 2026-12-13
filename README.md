@@ -310,3 +310,16 @@ python3 /path/to/parser-testkit/scripts/compatibility_report.py --root . \
   --manifest .github/real-query-corpus.json --results compatibility/results.jsonl \
   --output compatibility/strict.json --revision "$(git rev-parse HEAD)" --gate strict
 ```
+
+### Pinned provider-guide projection gate
+
+The CI gate checks all 22 valid filter occurrences (19 distinct inputs) in the
+[pinned CrowdStrike Terraform provider guide](https://github.com/CrowdStrike/terraform-provider-crowdstrike/blob/a8b500fff2c05505a5746c9992f87792a3c54ea0/docs/guides/falcon-query-language.md).
+Both public APIs are compared against independently authored complete native JSON
+projections, for 44 cells. This checks source projection, not Falcon endpoint
+acceptance, field support, coercion, or event matching. The guide's invalid
+`!environment:'prod'` placement is separately retained as a mandatory two-API
+profile control: the native dialect intentionally accepts unary `!`. Accounting
+therefore covers 23 source occurrences and 46 API cells, with the control outside
+the valid-subset gate. The existing 10-query inventory retains unresolved
+provenance and does not establish overall real-world correctness.

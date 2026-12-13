@@ -5,7 +5,7 @@
     "go.mod"
   ],
   "evidence_files": {
-    "README.md": "20f769eed3deead93ed75b7286e6e2103df3f959f7ad9d2d28c224e33d89bfd3",
+    "README.md": "b3f69a07b03ae4c0844aab6ab33abe3d38d2708f189ccab85ac169866d5028bd",
     "boolean_truth_table_test.go": "429a682a4a2959499d023039b7023ad2edaf7ba178aa05221b419b20cec80f00",
     "operands_test.go": "d65fc4c9cc9f2928f5d2b032def6ce280b451bf904f31a3c82ad27332874682a",
     "resource_limits_test.go": "31588181cdbe9d25a9b3b63849477b0b313d2beaa09168d245852580c1fbdeab",
@@ -24,7 +24,13 @@
     "sort_test.go": "26d102e583bf623e64d158ae29c53d7ce5c977294e18249854788b3aed2b8e48",
     "sort_specification_test.go": "107fc46350f3160772741afdd3908b6971bb63e0172e9ef7533e26db17116339",
     "compatibility_report_test.go": "f6afcc359e91bb20f5365efe4f7babd05cef53a4a9a8db6907ae86a8f153dbfe",
-    ".github/real-query-corpus.json": "f2a8cf4f4e39d2044a783411e2b4e46f5c78dfece2b2689a2b25aa8104f79f92"
+    ".github/real-query-corpus.json": "f2a8cf4f4e39d2044a783411e2b4e46f5c78dfece2b2689a2b25aa8104f79f92",
+    "compatibility_guide_test.go": "4ecc5603bac4658671293271beb73446b7f6632ff880d3d53c5f5fe40d740b76",
+    "testdata/provider-guide.md": "8561e5e4872a5016c350219ebf88143867f8a562a91ba2adde061fa95cd93699",
+    "testdata/fql-guide-expectations.jsonl": "658646f35eabdf12807595933a2d1d9795abaf2045ebeb036bb3c4c75b263f4b",
+    "testdata/fql-guide-control.json": "d9df04b5fa2a334a4b90a67d94ef45a78b84c90cb53bf33985816059259c1da9",
+    ".github/fql-guide-corpus.json": "39187ce0f24c073964d38fbb84724d3c236dff3b0e4dbb75f0f247d4357ebccb",
+    ".github/workflows/ci.yml": "04a02b9ab8645adac434077cbd594ad5c6d7020c9d7f8caa0ea7a79a3cb49eee"
   },
   "capabilities": [
     {
@@ -286,6 +292,33 @@
         }
       ],
       "remaining_gap": "Upstream provenance and complete per-query semantic expectations are unresolved; inventory and parser-defined EOF do not prove Falcon execution equivalence."
+    },
+    {
+      "id": "fql.official-guide-projections",
+      "contract": "Complete native projections of 22 valid filter occurrences in the pinned provider guide are checked against independently authored expected JSON for both public APIs; a separate unary-NOT profile control records the guide/native distinction.",
+      "declared_status": "supported",
+      "evidence_strength": [
+        "shape",
+        "syntax"
+      ],
+      "evidence": [
+        {
+          "path": "compatibility_guide_test.go",
+          "symbol": "TestGuideCompatibility",
+          "what_it_asserts": "Validates pinned source and expected artifact identities and compares all 44 complete raw API projections; retains the separate two-cell profile control."
+        },
+        {
+          "path": "compatibility_guide_test.go",
+          "symbol": "TestGuideIntegrityControls",
+          "what_it_asserts": "Rejects modified artifacts, missing cells, duplicate or reordered cases, unknown APIs, and altered input hashes."
+        },
+        {
+          "path": "compatibility_guide_test.go",
+          "symbol": "TestGuideFailureContinuesAndNeverTrustsDeclarations",
+          "what_it_asserts": "Checks failure propagation and complete later matrix reporting without trusting caller correctness declarations."
+        }
+      ],
+      "remaining_gap": "This bounded source-projection gate does not establish Falcon endpoint acceptance or execution semantics; legacy corpus provenance remains unresolved."
     }
   ],
   "fuzz_targets": [
