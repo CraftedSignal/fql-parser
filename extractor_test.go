@@ -171,24 +171,27 @@ func TestNormalizeQueryPreservesSmartApostropheInsideQuotedValue(t *testing.T) {
 
 // TestPlatformCorpus covers platform-emitted filters and documented classic-FQL
 // API examples.
+type platformCase struct {
+	query      string
+	conditions int
+}
+
+var platformCorpus = []platformCase{
+	{`CommandLine:'*regsvr32*/s /u /n /i:http*scrobj*'`, 1},
+	{`event_platform:['Win'] + event_simpleName:['ProcessRollup2'] + ImageFileName:'*\powershell.exe'`, 3},
+	{`!ParentBaseFileName:['sccm.exe','schtasks.exe'] + CommandLine~'.*mimikatz.*'`, 2},
+	{`(RemotePort:445, RemotePort:3389) | timerange(24h)`, 1}, // merged same-field OR
+	{`event_simpleName:['DnsRequest'] + DomainName:'*.evil.example'`, 2},
+	{`TargetResources[0].userPrincipalName:* + properties.targetResources[].modifiedProperties[].displayName:'*keyCredentials*'`, 2},
+	// Documented classic-FQL API filters from FalconPy and Mindflow examples.
+	{`filename:'chrome.exe'`, 1}, // FalconPy filter discussion.
+	{`status:'open'+cve.cvss_v3_base_score:>9.0`, 2},
+	{`platform_name:'Windows'+product_type_desc:'Server'+last_seen:<'2024-01-15T00:00:00Z'`, 3},
+	{`status:'new',max_severity_displayname:['High','Critical']+tactic_id:'T1003'`, 3},
+}
+
 func TestPlatformCorpus(t *testing.T) {
-	corpus := []struct {
-		query      string
-		conditions int
-	}{
-		{`CommandLine:'*regsvr32*/s /u /n /i:http*scrobj*'`, 1},
-		{`event_platform:['Win'] + event_simpleName:['ProcessRollup2'] + ImageFileName:'*\powershell.exe'`, 3},
-		{`!ParentBaseFileName:['sccm.exe','schtasks.exe'] + CommandLine~'.*mimikatz.*'`, 2},
-		{`(RemotePort:445, RemotePort:3389) | timerange(24h)`, 1}, // merged same-field OR
-		{`event_simpleName:['DnsRequest'] + DomainName:'*.evil.example'`, 2},
-		{`TargetResources[0].userPrincipalName:* + properties.targetResources[].modifiedProperties[].displayName:'*keyCredentials*'`, 2},
-		// Documented classic-FQL API filters from FalconPy and Mindflow examples.
-		{`filename:'chrome.exe'`, 1}, // FalconPy filter discussion.
-		{`status:'open'+cve.cvss_v3_base_score:>9.0`, 2},
-		{`platform_name:'Windows'+product_type_desc:'Server'+last_seen:<'2024-01-15T00:00:00Z'`, 3},
-		{`status:'new',max_severity_displayname:['High','Critical']+tactic_id:'T1003'`, 3},
-	}
-	for _, tc := range corpus {
+	for _, tc := range platformCorpus {
 		result := ExtractConditions(tc.query)
 		if len(result.Errors) > 0 {
 			t.Fatalf("query %q: unexpected errors %v", tc.query, result.Errors)
