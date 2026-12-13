@@ -416,18 +416,13 @@ func TestLegacyMetamorphicControls(t *testing.T) {
 		}
 	}
 	swapped := AnalyzeQuery(queries[2])
-	if len(swapped.Conditions) != 1 || !reflect.DeepEqual(swapped.Conditions[0].Alternatives, []string{"3389", "445"}) || swapped.Conditions[0].Value != "3389" {
-		t.Errorf("swapped union %+v", swapped.Conditions)
-	}
-	for bits := 0; bits < 4; bits++ {
-		// Repeated RemotePort leaves represent distinct abstract atoms by source order.
-		a, b := bits&1 != 0, bits&2 != 0
-		orig := AnalyzeQuery(platformCorpus[3].query)
-		og := orig.Expression.Children[0].Children
-		sg := swapped.Expression.Children[0].Children
-		if len(og) != 2 || len(sg) != 2 || og[0].Condition.Value != "445" || og[1].Condition.Value != "3389" || sg[0].Condition.Value != "3389" || sg[1].Condition.Value != "445" || (a || b) != (b || a) {
-			t.Errorf("swapped semantic leaves or truth %d", bits)
+	for _, c := range [][]Condition{ExtractConditions(queries[2]).Conditions, swapped.Conditions} {
+		if !legacySwapProjectionOK(c) {
+			t.Errorf("swapped flat projection: %+v", c)
 		}
+	}
+	if !legacySwapTreeOK(swapped.Expression) {
+		t.Errorf("swapped tree: %+v", swapped.Expression)
 	}
 	if len(swapped.Pipes) != 1 || swapped.Pipes[0].Name != "timerange" || swapped.Pipes[0].Args != "24h" || swapped.Pipes[0].Stage != 1 {
 		t.Errorf("swapped pipe %+v", swapped.Pipes)
@@ -436,7 +431,107 @@ func TestLegacyMetamorphicControls(t *testing.T) {
 		t.Error("keyword NOT shape lost")
 	}
 	scalar := AnalyzeQuery(queries[3])
-	if scalar.Conditions[0].Bracketed || scalar.Conditions[0].RHS.Kind != "string" || scalar.Conditions[0].Value != "Win" {
-		t.Errorf("scalar control %+v", scalar.Conditions[0])
+	for _, c := range [][]Condition{ExtractConditions(queries[3]).Conditions, scalar.Conditions} {
+		if !legacyScalarOK(c) {
+			t.Errorf("scalar projection: %+v", c)
+		}
 	}
+	if scalar.Expression == nil || len(scalar.Expression.Children) < 1 || scalar.Expression.Children[0].Condition == nil || !legacyScalarOK([]Condition{*scalar.Expression.Children[0].Condition}) {
+		t.Error("scalar semantic leaf projection")
+	}
+
+}
+
+// The control validators must reject plausible incorrect parser outputs.
+func TestLegacyMetamorphicControlMutants(t *testing.T) {
+	q := "(RemotePort:3389, RemotePort:445) | timerange(24h)"
+	swapped := AnalyzeQuery(q)
+	if !legacySwapTreeOK(swapped.Expression) {
+		t.Fatal("valid swapped tree rejected")
+	}
+	swapped.Expression.Children[0].Operator = "and"
+	if legacySwapTreeOK(swapped.Expression) {
+		t.Error("AND mutant accepted")
+	}
+	for _, c := range [][]Condition{ExtractConditions(q).Conditions, AnalyzeQuery(q).Conditions} {
+		if !legacySwapProjectionOK(c) {
+			t.Fatal("valid swap projection rejected")
+		}
+		c[0].RHS.Items[0], c[0].RHS.Items[1] = c[0].RHS.Items[1], c[0].RHS.Items[0]
+		if legacySwapProjectionOK(c) {
+			t.Error("stale typed item order accepted")
+		}
+	}
+	for _, c := range [][]Condition{ExtractConditions("event_platform:'Win'").Conditions, AnalyzeQuery("event_platform:'Win'").Conditions} {
+		if !legacyScalarOK(c) {
+			t.Fatal("valid scalar rejected")
+		}
+		c[0].Alternatives = []string{"Win"}
+		if legacyScalarOK(c) {
+			t.Error("stale alternatives accepted")
+		}
+	}
+}
+func legacySwapProjectionOK(c []Condition) bool {
+	return len(c) == 1 && c[0].Field == "RemotePort" && c[0].Value == "3389" && !c[0].Bracketed && reflect.DeepEqual(c[0].Alternatives, []string{"3389", "445"}) && c[0].RHS != nil && reflect.DeepEqual(*c[0].RHS, Operand{Kind: OperandList, Items: []Operand{{Kind: OperandNumber, Source: "3389", Value: "3389"}, {Kind: OperandNumber, Source: "445", Value: "445"}}})
+}
+func legacyScalarOK(c []Condition) bool {
+	return len(c) > 0 && c[0].Field == "event_platform" && c[0].Value == "Win" && !c[0].Bracketed && len(c[0].Alternatives) == 0 && c[0].RHS != nil && reflect.DeepEqual(*c[0].RHS, Operand{Kind: OperandString, Source: "'Win'", Value: "Win"})
+}
+func legacySwapTreeOK(e *SemanticExpression) bool {
+	if e == nil || e.Operator != "group" || len(e.Children) != 1 {
+		return false
+	}
+	node := e.Children[0]
+	if node == nil || node.Operator != "or" || len(node.Children) != 2 {
+		return false
+	}
+	for i, value := range []string{"3389", "445"} {
+		leaf := node.Children[i]
+		if leaf == nil || leaf.Operator != "condition" || leaf.Condition == nil || leaf.Condition.Field != "RemotePort" || leaf.Condition.Value != value || leaf.Condition.RHS == nil || !reflect.DeepEqual(*leaf.Condition.RHS, Operand{Kind: OperandNumber, Source: value, Value: value}) {
+			return false
+		}
+	}
+	// Evaluate the actual tree for each distinct predicate assignment.
+	var eval func(*SemanticExpression, map[string]bool) (bool, bool)
+	eval = func(n *SemanticExpression, atoms map[string]bool) (bool, bool) {
+		if n == nil {
+			return false, false
+		}
+		switch n.Operator {
+		case "condition":
+			if n.Condition == nil {
+				return false, false
+			}
+			v, ok := atoms[n.Condition.Value]
+			return v, ok
+		case "group":
+			if len(n.Children) != 1 {
+				return false, false
+			}
+			return eval(n.Children[0], atoms)
+		case "or", "and":
+			if len(n.Children) != 2 {
+				return false, false
+			}
+			a, ok := eval(n.Children[0], atoms)
+			b, ok2 := eval(n.Children[1], atoms)
+			if !ok || !ok2 {
+				return false, false
+			}
+			if n.Operator == "or" {
+				return a || b, true
+			}
+			return a && b, true
+		}
+		return false, false
+	}
+	for bits := 0; bits < 4; bits++ {
+		a, b := bits&1 != 0, bits&2 != 0
+		got, ok := eval(e, map[string]bool{"445": a, "3389": b})
+		if !ok || got != (a || b) {
+			return false
+		}
+	}
+	return true
 }
