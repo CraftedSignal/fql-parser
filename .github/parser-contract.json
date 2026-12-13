@@ -5,11 +5,11 @@
     "go.mod"
   ],
   "evidence_files": {
-    "README.md": "32f64870bd0e70a17225df0a5251a7699cac962d570848b00979c17fe56fb2c8",
+    "README.md": "e9ac67c6996159b4224eed918c08cbd281b62e215b56b926ad0a3664741d02bc",
     "boolean_truth_table_test.go": "429a682a4a2959499d023039b7023ad2edaf7ba178aa05221b419b20cec80f00",
     "operands_test.go": "d65fc4c9cc9f2928f5d2b032def6ce280b451bf904f31a3c82ad27332874682a",
     "resource_limits_test.go": "31588181cdbe9d25a9b3b63849477b0b313d2beaa09168d245852580c1fbdeab",
-    "docs/FUZZING.md": "5da0e9a1091cfc3a2fb8894a3786e5dbfca022edc1f63746e275ef80c7d9edcd",
+    "docs/FUZZING.md": "ae7c84ae9a4fe70019508fdd0de2d54717cacc5558967f7fab80115a4baeaeeb",
     ".github/workflows/fuzz.yml": "794cea7e7d7c51e1e3dc852f2be7eb5a5bfffd5b41b15d825b0ca515a9604adc",
     "AGENTS.md": "99591f82df062515ef83f3f7ac60c4f57e21f98139e722d3ee2d172e96bd522f",
     "expression_completeness_test.go": "1b3a40822f83f35a48a53a52c6fb32c1daef9f8eecf0d77fa54b0b93312f285c",
@@ -18,8 +18,11 @@
     "extractor_test.go": "b755d8d51e78276a16a994be70909628d402048c089c29eef893a4c5154f4549",
     "edge_coverage_test.go": "1b1f4322576ace09e818e549bcc37a5a18db120205a5437af26501804428dbe2",
     "fuzz_recovery_test.go": "5d9158aca6dbdd2c341a134cae0650fd3926f40e1920bbaa18bfc168e57f737a",
-    "fuzz_test.go": "b6ac87dfd83fab8b77f125e4e579ef36cf2b2c3735978ab35739e55ed6c43c7a",
-    "semantic_roundtrip_fuzz_test.go": "672bac92f1610756dedf43d5abf1f91b76116f2a54d5186f488d6e854f6fa14b"
+    "fuzz_test.go": "db5947d1fa0658059daaecfe5d0e0f241ac0d3fd1b176ff1778d572ec04c14ec",
+    "semantic_roundtrip_fuzz_test.go": "672bac92f1610756dedf43d5abf1f91b76116f2a54d5186f488d6e854f6fa14b",
+    "sort.go": "b0b31bcbf3a8c1fc7e9630232d7f2a83ef3bb9e66cb71005eb196f97678b3457",
+    "sort_test.go": "26d102e583bf623e64d158ae29c53d7ce5c977294e18249854788b3aed2b8e48",
+    "sort_specification_test.go": "107fc46350f3160772741afdd3908b6971bb63e0172e9ef7533e26db17116339"
   },
   "capabilities": [
     {
@@ -167,7 +170,7 @@
         {
           "path": "docs/FUZZING.md",
           "symbol": "Fuzzing",
-          "what_it_asserts": "Documents FuzzFQLParser/FuzzSemanticRoundTrip, direct sort-parser reachability and representation-only roundtrips, 60-second target runs, two workers, timeouts, preserved mutation corpora and failure replay."
+          "what_it_asserts": "Documents FuzzFQLParser/FuzzSemanticRoundTrip, direct aggregate sort API and shared key-parser reachability with representation-only roundtrips, 60-second target runs, two workers, timeouts, preserved mutation corpora and failure replay."
         },
         {
           "path": "fuzz_recovery_test.go",
@@ -182,7 +185,7 @@
         {
           "path": "fuzz_test.go",
           "symbol": "FuzzFQLParser",
-          "what_it_asserts": "The bounded callback directly invokes the separate sort parser with dot, prefixed and nested pipe seeds and checks successful structured String/reparse rendering stability; every inspected extraction and semantic result rejects the exact internal extraction failure diagnostic."
+          "what_it_asserts": "The bounded callback directly invokes ParseSortSpecification, reaching the same private key grammar as the legacy single-key wrapper; dot, prefixed, nested pipe and ordered multiple-key seeds check successful String/reparse representation stability. Legacy-wrapper coverage is deterministic, not direct callback coverage. Every inspected extraction and semantic result rejects the exact internal extraction failure diagnostic."
         },
         {
           "path": "semantic_roundtrip_fuzz_test.go",
@@ -196,6 +199,65 @@
         "shape"
       ],
       "remaining_gap": "Recovered-failure detection, seeded parsing and bounded roundtrip representation checks do not establish Falcon endpoint execution equivalence; short mutation smoke runs are not exhaustive coverage."
+    },
+    {
+      "id": "fql.sort_specification",
+      "contract": "Standalone sort specifications retain ordered typed keys, one root prefix and exact authored root/key Source metadata; the legacy single-key API and JSON remain unchanged.",
+      "declared_status": "supported",
+      "doc_ref": "README.md:183-231 Sort expressions",
+      "evidence": [
+        {
+          "path": "sort_specification_test.go",
+          "symbol": "TestSortSpecificationOrderedFields",
+          "what_it_asserts": "The documented name.desc,time.asc parameter has independently authored exact ordered property/direction/separator/source metadata."
+        },
+        {
+          "path": "sort_specification_test.go",
+          "symbol": "TestSortSpecificationFiniteForms",
+          "what_it_asserts": "Exhausts simple/nested property, asc/desc, dot/pipe and root-prefix axes for all single keys and ordered pairs, including duplicates; independently authored fields and legacy single-key projection/rejection are checked."
+        },
+        {
+          "path": "sort_specification_test.go",
+          "symbol": "TestSortSpecificationMutationJSONAndMechanicalString",
+          "what_it_asserts": "Checks three ordered mixed-separator keys, exact JSON, root-prefix ownership during reordering, current-field rendering and retained caller-writable Source metadata."
+        },
+        {
+          "path": "sort_specification_test.go",
+          "symbol": "TestSortSpecificationRejectsAtomically",
+          "what_it_asserts": "Malformed first/middle/last keys, prefix/comma/whitespace/direction/path and UTF-8 controls return exact zero specifications with nil keys."
+        },
+        {
+          "path": "sort_specification_test.go",
+          "symbol": "TestSortSpecificationWholeInputAndPerKeyBounds",
+          "what_it_asserts": "Whole-input inclusive 4096-byte boundary includes prefix and commas; later-key property depths 64 and 65 are accepted and rejected respectively."
+        },
+        {
+          "path": "sort_specification_test.go",
+          "symbol": "TestSortSpecificationContextPhases",
+          "what_it_asserts": "Nil/pre-canceled contexts and actual calibrated Err-call traces prove cancellation after a complete first key, at final publication and during component scans returns exact zero with recognizable cancellation."
+        },
+        {
+          "path": "sort_specification_test.go",
+          "symbol": "TestSortSpecificationFuzzSeedFields",
+          "what_it_asserts": "Independent typed field arrays cover dot, prefix, nested pipe, ordered multiple-key native seed forms and an ascending timestamp pipe key."
+        },
+        {
+          "path": "sort_specification_test.go",
+          "symbol": "TestSortSpecificationPreservesLegacyJSON",
+          "what_it_asserts": "Exact single-key JSON shape remains source/property/direction/separator/prefixed without aggregate fields."
+        },
+        {
+          "path": "sort_test.go",
+          "symbol": "TestParseSortExpressionRejectsMalformedExpressions",
+          "what_it_asserts": "Existing legacy single-key malformed and multiple-key rejection contract remains active."
+        }
+      ],
+      "evidence_strength": [
+        "shape",
+        "syntax",
+        "robustness"
+      ],
+      "remaining_gap": "These standalone metadata, grammar, rendering and cancellation assertions do not establish endpoint field eligibility, duplicate/mixed-separator support, server ordering semantics, normalization or Falcon execution equivalence. Filter, semantic and pipeline parsing do not consume the sort APIs."
     }
   ],
   "fuzz_targets": [

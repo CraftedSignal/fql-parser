@@ -19,6 +19,7 @@ func FuzzFQLParser(f *testing.F) {
 		`sort:hostname.asc`,
 		`posts.count|desc`,
 		`hostname.asc,platform.desc`,
+		`name.desc,time.asc`,
 		`hostname\.asc`,
 	} {
 		f.Add(query)
@@ -44,9 +45,9 @@ func FuzzFQLParser(f *testing.F) {
 			}
 		}
 
-		if sortExpression, err := ParseSortExpression(input); err == nil {
-			rendered := sortExpression.String()
-			reparsed, err := ParseSortExpression(rendered)
+		if sortSpecification, err := ParseSortSpecification(input); err == nil {
+			rendered := sortSpecification.String()
+			reparsed, err := ParseSortSpecification(rendered)
 			if err != nil {
 				t.Fatalf("rendered valid sort expression %q failed to parse: %v", rendered, err)
 			}
