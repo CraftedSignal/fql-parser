@@ -1,0 +1,8 @@
+{
+  "verdict": "approved_independent_source_facts",
+  "source_facts_sha256": "53b5fb09db37aaa8d3d74429aa4fef70d959d699d8c9d8592f0803f331519b30",
+  "source_manifest_sha256": "e0a08275fd8ee7538e237fecbcad3268370888046b7da0211857cc5d676aa59f",
+  "controls_sha256": "91a1d7579c19b847bd9ca542fba0a47e0c2d1a8f4beb271cd8e0b90d143bb298",
+  "independent_review_sha256": "f3d94d9d2573532e36bfb03fa018a42c3bc251d150120f494c246dc5c979c17a",
+  "scope": "Ten occurrence source projections; provenance remains unresolved; no endpoint execution claim."
+}

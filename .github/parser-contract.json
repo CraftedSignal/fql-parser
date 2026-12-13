@@ -5,7 +5,7 @@
     "go.mod"
   ],
   "evidence_files": {
-    "README.md": "7a24571d80df67d61e715bc86c464e8854defca7276b9361d48af5d0b6f3c21a",
+    "README.md": "7cc22babe6f9d4e48e67ba2f48176795bc63e93fc04fcdcffb6851ad80870e18",
     "boolean_truth_table_test.go": "429a682a4a2959499d023039b7023ad2edaf7ba178aa05221b419b20cec80f00",
     "operands_test.go": "d65fc4c9cc9f2928f5d2b032def6ce280b451bf904f31a3c82ad27332874682a",
     "resource_limits_test.go": "31588181cdbe9d25a9b3b63849477b0b313d2beaa09168d245852580c1fbdeab",
@@ -23,15 +23,18 @@
     "sort.go": "b0b31bcbf3a8c1fc7e9630232d7f2a83ef3bb9e66cb71005eb196f97678b3457",
     "sort_test.go": "26d102e583bf623e64d158ae29c53d7ce5c977294e18249854788b3aed2b8e48",
     "sort_specification_test.go": "107fc46350f3160772741afdd3908b6971bb63e0172e9ef7533e26db17116339",
-    "compatibility_report_test.go": "f6afcc359e91bb20f5365efe4f7babd05cef53a4a9a8db6907ae86a8f153dbfe",
-    ".github/real-query-corpus.json": "f2a8cf4f4e39d2044a783411e2b4e46f5c78dfece2b2689a2b25aa8104f79f92",
+    "compatibility_report_test.go": "0aefaee008eb7b3176ffd0c76da6df5f717d80685ba82768bef5b403dffea143",
+    ".github/real-query-corpus.json": "77a08f14c6c999b9c0bbf27a4f0083d6642e4d96d92e927cd1c469d8d52d1c81",
     "compatibility_guide_test.go": "f30c5e56ef88cb38ee0b5fbed6a74245d818f9d108c02701d6d07787dedafd7c",
     "testdata/provider-guide.md": "8561e5e4872a5016c350219ebf88143867f8a562a91ba2adde061fa95cd93699",
     "testdata/fql-guide-expectations.jsonl": "658646f35eabdf12807595933a2d1d9795abaf2045ebeb036bb3c4c75b263f4b",
     "testdata/fql-guide-control.json": "d9df04b5fa2a334a4b90a67d94ef45a78b84c90cb53bf33985816059259c1da9",
     ".github/fql-guide-corpus.json": "618cda43639eb66d536720fb1a4fd4daafc26275bef8664b459b66d706e77ed8",
     ".github/workflows/ci.yml": "29e379e9a9515a4ab6ebeea9d983c6ceb58f07135a539da179f247f6ce2114c9",
-    "testdata/fql-guide-expectations-review.json": "64b46989880c1a170198417ce19c93cd2d317c59194f4f6d4f9c4a01e73fb38f"
+    "testdata/fql-guide-expectations-review.json": "64b46989880c1a170198417ce19c93cd2d317c59194f4f6d4f9c4a01e73fb38f",
+    "compatibility_legacy_expectations_test.go": "34137d1bc49031a57948cefe9905ea2b4fa7695b0573667193932a6ffde44341",
+    "testdata/fql-legacy-expectations.jsonl": "53b5fb09db37aaa8d3d74429aa4fef70d959d699d8c9d8592f0803f331519b30",
+    "testdata/fql-legacy-source-review.json": "9fcb4277734faa491199d32000870d5fcf18b719532d392832d430964a8dd8b9"
   },
   "capabilities": [
     {
@@ -270,7 +273,7 @@
     },
     {
       "id": "fql.real-query-inventory",
-      "contract": "The fixed platform corpus inventory checks each occurrence and records both public API results.",
+      "contract": "The fixed platform corpus retains ten query occurrences and checks both public API projections against reviewed source-derived expectations.",
       "declared_status": "partial",
       "evidence_strength": [
         "shape"
@@ -290,9 +293,14 @@
           "path": "README.md",
           "symbol": "Real-query inventory and readiness",
           "what_it_asserts": "Documents inventory and strict gates and their limitations."
+        },
+        {
+          "path": "compatibility_legacy_expectations_test.go",
+          "symbol": "TestLegacyProjection",
+          "what_it_asserts": "Pins source and expectation identities and compares all twenty full raw public projections; finite malformed, metamorphic, corruption and inventory controls exercise the boundary."
         }
       ],
-      "remaining_gap": "Upstream provenance and complete per-query semantic expectations are unresolved; inventory and parser-defined EOF do not prove Falcon execution equivalence."
+      "remaining_gap": "All original capture provenance remains unresolved; four occurrences match current publications and six have fixture-only provenance. Native source projections do not prove Falcon endpoint execution."
     },
     {
       "id": "fql.official-guide-projections",

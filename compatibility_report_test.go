@@ -44,10 +44,15 @@ func TestCompatibilityRejectionDoesNotStopInventory(t *testing.T) {
 }
 
 type corpusManifest struct {
-	SchemaVersion int               `json:"schema_version"`
-	Language      string            `json:"language"`
-	SourceFiles   map[string]string `json:"source_files"`
-	Cases         []corpusEntry     `json:"cases"`
+	SchemaVersion          int               `json:"schema_version"`
+	Language               string            `json:"language"`
+	SourceFiles            map[string]string `json:"source_files"`
+	Cases                  []corpusEntry     `json:"cases"`
+	ProjectionExpectations struct {
+		Format string `json:"format"`
+		Path   string `json:"path"`
+		Review string `json:"review_evidence_ref"`
+	} `json:"projection_expectations"`
 }
 type corpusEntry struct {
 	CaseID         string   `json:"case_id"`
@@ -84,7 +89,7 @@ func readCorpusManifest() (corpusManifest, error) {
 	return m, err
 }
 func validateCorpus(m corpusManifest, cases []platformCase) error {
-	if m.SchemaVersion != 1 || m.Language != "fql" || len(m.Cases) != len(cases) || len(m.SourceFiles) != 1 {
+	if m.SchemaVersion != 1 || m.Language != "fql" || len(m.Cases) != len(cases) || len(m.SourceFiles) != 3 {
 		return fmt.Errorf("corpus inventory mismatch")
 	}
 	b, err := os.ReadFile("extractor_test.go")
@@ -93,6 +98,15 @@ func validateCorpus(m corpusManifest, cases []platformCase) error {
 	}
 	if m.SourceFiles["extractor_test.go"] != digest(b) {
 		return fmt.Errorf("corpus source hash mismatch")
+	}
+	if m.ProjectionExpectations.Format != "case-api-raw-v1" || m.ProjectionExpectations.Path != "testdata/fql-legacy-expectations.jsonl" || m.ProjectionExpectations.Review != "testdata/fql-legacy-source-review.json" {
+		return fmt.Errorf("projection descriptor mismatch")
+	}
+	for path, want := range map[string]string{"testdata/fql-legacy-expectations.jsonl": "53b5fb09db37aaa8d3d74429aa4fef70d959d699d8c9d8592f0803f331519b30", "testdata/fql-legacy-source-review.json": "9fcb4277734faa491199d32000870d5fcf18b719532d392832d430964a8dd8b9"} {
+		b, err := os.ReadFile(path)
+		if err != nil || digest(b) != want || m.SourceFiles[path] != want {
+			return fmt.Errorf("projection source hash mismatch: %s", path)
+		}
 	}
 	for i, c := range cases {
 		e := m.Cases[i]
@@ -172,8 +186,16 @@ func TestCompatibilityReport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	data, err := os.ReadFile("testdata/fql-legacy-expectations.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases, err := legacyLoad(data, m, platformCorpus)
+	if err != nil {
+		t.Fatal(err)
+	}
 	enc := json.NewEncoder(f)
-	for _, row := range corpusResults(platformCorpus, strings.TrimSpace(string(rev))) {
+	for _, row := range guideRun(cases, strings.TrimSpace(string(rev)), "testdata/fql-legacy-expectations.jsonl#sha256="+legacyExpectedSHA, runCorpusCase) {
 		if err := enc.Encode(row); err != nil {
 			_ = f.Close()
 			t.Fatal(err)

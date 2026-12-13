@@ -292,16 +292,18 @@ Parsing and extraction do not call normalization automatically.
 ## Real-query inventory and readiness
 
 The fixed inventory in `.github/real-query-corpus.json` records the ten existing
-`TestPlatformCorpus` occurrences and both public APIs. The original source
-versions are unresolved, and condition counts do not establish full semantics.
+`TestPlatformCorpus` occurrences and both public APIs. The source projections for both APIs are checked against independently reviewed
+expectations. Four occurrences match current external publications; six have only
+fixture provenance. Original capture versions remain unresolved for all ten.
+Package extensions, including indexed paths, bare tilde and command pipes, are
+not claims of vendor endpoint semantics.
 The inventory gate checks the declared input hashes and complete result matrix;
 it does not establish that the source contains every real-world FQL query.
 Error-free results establish only this parser's token-EOF consumption, not
 validation of raw pipe arguments or Falcon endpoint behavior.
 
 With parser-testkit checked out at `f56fcbfbd81b05166f0feb9769914ab2c701f160`,
-run the strict readiness gate (currently nonzero because provenance and full
-correctness are unverified):
+run the strict readiness gate (currently nonzero because original provenance remains unresolved):
 
 ```sh
 mkdir -p compatibility
