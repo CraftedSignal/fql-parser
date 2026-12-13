@@ -299,7 +299,7 @@ it does not establish that the source contains every real-world FQL query.
 Error-free results establish only this parser's token-EOF consumption, not
 validation of raw pipe arguments or Falcon endpoint behavior.
 
-With parser-testkit checked out at `e6d72bd569f390c4c38537a523e2408ee587c468`,
+With parser-testkit checked out at `f56fcbfbd81b05166f0feb9769914ab2c701f160`,
 run the strict readiness gate (currently nonzero because provenance and full
 correctness are unverified):
 
@@ -316,7 +316,9 @@ python3 /path/to/parser-testkit/scripts/compatibility_report.py --root . \
 The CI gate checks all 22 valid filter occurrences (19 distinct inputs) in the
 [pinned CrowdStrike Terraform provider guide](https://github.com/CrowdStrike/terraform-provider-crowdstrike/blob/a8b500fff2c05505a5746c9992f87792a3c54ea0/docs/guides/falcon-query-language.md).
 Both public APIs are compared against independently authored complete native JSON
-projections, for 44 cells. This checks source projection, not Falcon endpoint
+projections, for 44 cells. The shared strict verifier independently compares each
+complete raw result against the pinned expectation artifact and requires its pinned
+review evidence. This checks source projection, not Falcon endpoint
 acceptance, field support, coercion, or event matching. The guide's invalid
 `!environment:'prod'` placement is separately retained as a mandatory two-API
 profile control: the native dialect intentionally accepts unary `!`. Accounting

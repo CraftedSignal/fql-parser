@@ -1,0 +1,19 @@
+{
+  "verdict": "approved_independent_valid_expectation_content",
+  "reviewed_file": ".Codex/parser-verification/fql-verified-corpus-20261213/valid-independent-expectations.jsonl",
+  "sha256": "658646f35eabdf12807595933a2d1d9795abaf2045ebeb036bb3c4c75b263f4b",
+  "source_sha256": "8561e5e4872a5016c350219ebf88143867f8a562a91ba2adde061fa95cd93699",
+  "occurrences": 22,
+  "distinct_inputs": 19,
+  "api_cells": 44,
+  "checks": [
+    "Every selected source line and input hash; HCL string decoded once, inline literals exact",
+    "Manual review of all19 distinct guide examples against authored condition field/rawoperator/decodedvalue/RHSkind/source/caseflag/negation/connectors/fieldinventory and semantic AND/OR/group trees",
+    "Duplicate source occurrences have distinct identities and identical expected native objects",
+    "Number/bool values use native public Operand.Value string with explicit Kind; quoted dates remain strings",
+    "Escaped quote retains FQL authored RHS source after one HCL decode; OR union list plus ordered semantic disjunction preserves both values, AND samefield retains both constraints"
+  ],
+  "no_parser_or_observed_results_used_by_root_review": true,
+  "control_review": "root-control-projection-review.json",
+  "pending": "Independently review implemented adapter fail-closed paths, fixture copying, matrix/source/expected hash enforcement and workflow before publishing."
+}

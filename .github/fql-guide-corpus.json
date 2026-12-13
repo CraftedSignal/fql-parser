@@ -4,7 +4,13 @@
   "corpus_scope": "22 valid filter occurrences in pinned provider guide; profile control separately accounted for",
   "source_files": {
     "testdata/provider-guide.md": "8561e5e4872a5016c350219ebf88143867f8a562a91ba2adde061fa95cd93699",
-    "testdata/fql-guide-expectations.jsonl": "658646f35eabdf12807595933a2d1d9795abaf2045ebeb036bb3c4c75b263f4b"
+    "testdata/fql-guide-expectations.jsonl": "658646f35eabdf12807595933a2d1d9795abaf2045ebeb036bb3c4c75b263f4b",
+    "testdata/fql-guide-expectations-review.json": "64b46989880c1a170198417ce19c93cd2d317c59194f4f6d4f9c4a01e73fb38f"
+  },
+  "projection_expectations": {
+    "format": "case-api-raw-v1",
+    "path": "testdata/fql-guide-expectations.jsonl",
+    "review_evidence_ref": "testdata/fql-guide-expectations-review.json"
   },
   "cases": [
     {
