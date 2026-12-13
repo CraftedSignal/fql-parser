@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "language": "fql",
+  "source_files": {
+    "extractor_test.go": "92da8dea1a6747120a41ce8a9193a635a2e4e164e933bb4d079f0b6152f0a6c7"
+  },
+  "cases": [
+    {
+      "case_id": "extractor_test.go:0",
+      "input_sha256": "2698dcbddeb6856959a90e0b0a614971fe8711dc106f5abe3327f54892adeb7d",
+      "classification": "query",
+      "provenance": "unresolved",
+      "apis": [
+        "ExtractConditions",
+        "AnalyzeQuery"
+      ]
+    },
+    {
+      "case_id": "extractor_test.go:1",
+      "input_sha256": "1af85eb793495712d88206ef521e3b4719b3cc679560865eb0787f4e872b4528",
+      "classification": "query",
+      "provenance": "unresolved",
+      "apis": [
+        "ExtractConditions",
+        "AnalyzeQuery"
+      ]
+    },
+    {
+      "case_id": "extractor_test.go:2",
+      "input_sha256": "4d7e4fc51c822dcdb02b97879b090e9db5e07cdf536e8073eb8aa95cd20034f2",
+      "classification": "query",
+      "provenance": "unresolved",
+      "apis": [
+        "ExtractConditions",
+        "AnalyzeQuery"
+      ]
+    },
+    {
+      "case_id": "extractor_test.go:3",
+      "input_sha256": "3333b9b5050815e9f37d6a85170ca5ae5e233bb6e0fa9c1e7c3d82c3ea1fc480",
+      "classification": "query",
+      "provenance": "unresolved",
+      "apis": [
+        "ExtractConditions",
+        "AnalyzeQuery"
+      ]
+    },
+    {
+      "case_id": "extractor_test.go:4",
+      "input_sha256": "da945ea4e58174e35552fdff43801a4e29a0a7f1ad3820daac7e30ef4e6e5771",
+      "classification": "query",
+      "provenance": "unresolved",
+      "apis": [
+        "ExtractConditions",
+        "AnalyzeQuery"
+      ]
+    },
+    {
+      "case_id": "extractor_test.go:5",
+      "input_sha256": "efe630e89390e2ef8465ccce15a15beda42cb049e992ec668f153e04e14c9f45",
+      "classification": "query",
+      "provenance": "unresolved",
+      "apis": [
+        "ExtractConditions",
+        "AnalyzeQuery"
+      ]
+    },
+    {
+      "case_id": "extractor_test.go:6",
+      "input_sha256": "4b27ffa5992fe26dccb988aa91f6d42665da30dc48865a9a4052cae3fb5462e8",
+      "classification": "query",
+      "provenance": "unresolved",
+      "apis": [
+        "ExtractConditions",
+        "AnalyzeQuery"
+      ]
+    },
+    {
+      "case_id": "extractor_test.go:7",
+      "input_sha256": "15fb4a78c0075640ea73587c5c0c33a8a0ac5e1af06e9b8a546ed5db13a5b08d",
+      "classification": "query",
+      "provenance": "unresolved",
+      "apis": [
+        "ExtractConditions",
+        "AnalyzeQuery"
+      ]
+    },
+    {
+      "case_id": "extractor_test.go:8",
+      "input_sha256": "8afa1aa101d1dc12fb3ea9e5e2a2ac9d43a4963d663657e6182e2da72fe55ba6",
+      "classification": "query",
+      "provenance": "unresolved",
+      "apis": [
+        "ExtractConditions",
+        "AnalyzeQuery"
+      ]
+    },
+    {
+      "case_id": "extractor_test.go:9",
+      "input_sha256": "a29807e4f3308397f3dca58e1c0e4e9d0da1dfe6e359f26e7879f9841c5151f2",
+      "classification": "query",
+      "provenance": "unresolved",
+      "apis": [
+        "ExtractConditions",
+        "AnalyzeQuery"
+      ]
+    }
+  ]
+}

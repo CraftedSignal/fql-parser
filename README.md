@@ -288,3 +288,25 @@ Fence-looking text inside literals, unmatched markers, and markers followed by
 query text remain present for parsing; normalization never discards an authored
 suffix. Unknown opening info text retains its existing best-effort handling.
 Parsing and extraction do not call normalization automatically.
+
+## Real-query inventory and readiness
+
+The fixed inventory in `.github/real-query-corpus.json` records the ten existing
+`TestPlatformCorpus` occurrences and both public APIs. The original source
+versions are unresolved, and condition counts do not establish full semantics.
+The inventory gate checks the declared input hashes and complete result matrix;
+it does not establish that the source contains every real-world FQL query.
+Error-free results establish only this parser's token-EOF consumption, not
+validation of raw pipe arguments or Falcon endpoint behavior.
+
+With parser-testkit checked out at `e6d72bd569f390c4c38537a523e2408ee587c468`,
+run the strict readiness gate (currently nonzero because provenance and full
+correctness are unverified):
+
+```sh
+mkdir -p compatibility
+FQL_COMPATIBILITY_RESULTS=compatibility/results.jsonl go test -count=1 -run '^TestCompatibilityReport$' .
+python3 /path/to/parser-testkit/scripts/compatibility_report.py --root . \
+  --manifest .github/real-query-corpus.json --results compatibility/results.jsonl \
+  --output compatibility/strict.json --revision "$(git rev-parse HEAD)" --gate strict
+```
