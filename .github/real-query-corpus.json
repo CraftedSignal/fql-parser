@@ -2,7 +2,9 @@
   "schema_version": 1,
   "language": "fql",
   "source_files": {
-    "extractor_test.go": "92da8dea1a6747120a41ce8a9193a635a2e4e164e933bb4d079f0b6152f0a6c7"
+    "extractor_test.go": "92da8dea1a6747120a41ce8a9193a635a2e4e164e933bb4d079f0b6152f0a6c7",
+    "testdata/fql-legacy-expectations.jsonl": "53b5fb09db37aaa8d3d74429aa4fef70d959d699d8c9d8592f0803f331519b30",
+    "testdata/fql-legacy-source-review.json": "9fcb4277734faa491199d32000870d5fcf18b719532d392832d430964a8dd8b9"
   },
   "cases": [
     {
@@ -105,5 +107,10 @@
         "AnalyzeQuery"
       ]
     }
-  ]
+  ],
+  "projection_expectations": {
+    "format": "case-api-raw-v1",
+    "path": "testdata/fql-legacy-expectations.jsonl",
+    "review_evidence_ref": "testdata/fql-legacy-source-review.json"
+  }
 }
