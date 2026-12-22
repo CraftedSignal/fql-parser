@@ -87,6 +87,9 @@ func TestSortSpecificationFiniteForms(t *testing.T) {
 }
 
 func TestSortSpecificationMutationJSONAndMechanicalString(t *testing.T) {
+	if got, want := (SortKey{Property: "host"}).String(), "host"; got != want {
+		t.Fatalf("incomplete key String() = %q, want %q", got, want)
+	}
 	input := "sort:Posts.Count|desc,time.asc,Posts.Count.asc"
 	want := SortSpecification{Source: input, Prefixed: true, Keys: []SortKey{
 		{"Posts.Count|desc", "Posts.Count", SortDescending, SortPipe},

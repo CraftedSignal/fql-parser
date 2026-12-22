@@ -50,7 +50,7 @@ func (s SortExpression) String() string {
 	}
 	rendered.WriteString(s.Property)
 	separator := s.Separator
-	if separator == "" {
+	if separator == "" && s.Direction != "" {
 		separator = SortDot
 	}
 	rendered.WriteString(string(separator))
@@ -217,7 +217,7 @@ type SortSpecification struct {
 // String renders current structured fields independently of authored Source.
 func (s SortKey) String() string {
 	separator := s.Separator
-	if separator == "" {
+	if separator == "" && s.Direction != "" {
 		separator = SortDot
 	}
 	return s.Property + string(separator) + string(s.Direction)

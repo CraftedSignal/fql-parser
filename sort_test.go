@@ -130,6 +130,9 @@ func TestParseSortExpressionChecksContextWhileScanning(t *testing.T) {
 }
 
 func TestSortExpressionStringRendersCurrentFields(t *testing.T) {
+	if got, want := (SortExpression{Property: "host"}).String(), "host"; got != want {
+		t.Fatalf("incomplete expression String() = %q, want %q", got, want)
+	}
 	manual := SortExpression{Property: "Posts.Count", Direction: SortAscending, Separator: SortPipe, Prefixed: true}
 	if got, want := manual.String(), "sort:Posts.Count|asc"; got != want {
 		t.Fatalf("manual String() = %q, want %q", got, want)
