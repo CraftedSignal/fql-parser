@@ -214,9 +214,9 @@
     },
     {
       "id": "fql.sort_specification",
-      "contract": "Standalone sort specifications retain ordered typed keys, one root prefix and exact authored root/key Source metadata; the legacy single-key API and JSON remain unchanged.",
+      "contract": "Standalone sort specifications retain ordered typed keys, one root prefix and exact authored root/key Source metadata. Both sort APIs accept valid bare property keys as descending with an empty authored separator; exact lowercase terminal .asc/.desc suffixes retain precedence. Empty separators render with canonical .desc. Existing explicit-input JSON and the legacy single-key cardinality remain unchanged.",
       "declared_status": "supported",
-      "doc_ref": "README.md:183-231 Sort expressions",
+      "doc_ref": "README.md:183-239 Sort expressions",
       "evidence": [
         {
           "path": "sort_specification_test.go",
@@ -255,13 +255,28 @@
         },
         {
           "path": "sort_specification_test.go",
-          "symbol": "TestSortSpecificationPreservesLegacyJSON",
-          "what_it_asserts": "Exact single-key JSON shape remains source/property/direction/separator/prefixed without aggregate fields."
+          "symbol": "TestSortSpecificationBareKeysUseDescendingAndCanonicalDot",
+          "what_it_asserts": "Public ParseSortSpecification expectations cover prefixed bare simple/nested keys, exact Source, descending direction, empty separator, canonical dot rendering, exact JSON and legacy single-key rejection of multiple keys."
+        },
+        {
+          "path": "sort_test.go",
+          "symbol": "TestParseSortExpressionAcceptsDocumentedSingleSortForms",
+          "what_it_asserts": "Public ParseSortExpression expectations cover bare simple/nested/prefixed keys, exact Source, descending direction, empty separator, exact lowercase .asc precedence, and valid host.ASC, host.asc.extra, hostname.ASC and hostname.ASCENDING bare property cases."
+        },
+        {
+          "path": "sort_test.go",
+          "symbol": "TestParseSortExpressionBareKeyJSONAndCanonicalString",
+          "what_it_asserts": "Checks public single-key bare parse fields, canonical .desc rendering and exact JSON with an empty authored separator."
         },
         {
           "path": "sort_test.go",
           "symbol": "TestParseSortExpressionRejectsMalformedExpressions",
-          "what_it_asserts": "Existing legacy single-key malformed and multiple-key rejection contract remains active."
+          "what_it_asserts": "Malformed property paths and explicit pipe-direction syntax remain rejected; comma-separated keys remain rejected by the legacy single-key API."
+        },
+        {
+          "path": "sort_specification_test.go",
+          "symbol": "TestSortSpecificationPreservesLegacyJSON",
+          "what_it_asserts": "Exact JSON for explicit single-key input remains unchanged."
         }
       ],
       "evidence_strength": [

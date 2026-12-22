@@ -187,19 +187,23 @@ fmt.Println(q.String()) // canonical re-rendering (round-trips)
 `SortDescending`). It accepts the standard `property.asc` / `property.desc`
 syntax, the documented `sort:` prefix (for example `sort:hostname.asc`), and
 `property|direction` for APIs that accept the pipe separator. Nested property
-paths such as `posts.count.desc` are supported. The parser accepts uppercase
-property spelling, matching the guide's stated property normalization
-behavior, and requires lowercase `asc` or `desc` direction tokens. `Property`,
-`Separator`, `Prefixed`, and `Source` retain authored input spelling and
-syntax. `String()` renders current structured fields; after a field
-mutation it reflects that mutation while `Source` remains the original text.
+paths such as `posts.count.desc` are supported. A valid property may omit its
+direction; omitted direction defaults to descending, so `hostname` parses with
+an empty authored separator and renders canonically as `hostname.desc`. Exact
+lowercase terminal `.asc` and `.desc` suffixes take precedence as direction
+tokens, while other valid dotted paths remain properties. The parser accepts
+uppercase property spelling, matching the guide's stated property
+normalization behavior. `Property`, `Separator`, `Prefixed`, and `Source`
+retain authored input spelling and syntax. `String()` renders current
+structured fields; after a field mutation it reflects that mutation while
+`Source` remains the original text.
 
 `ParseSortExpressionContext(ctx, input)` offers cancellation checks during
 bounded parsing. Inputs are limited by `MaxSortExpressionSize` (4096 bytes) and
 property paths by `MaxSortPropertyDepth` (64 components). The API parses exactly
-one property and direction; it does not validate whether a particular endpoint
-supports that property, separator, or sort direction. Filter parsing APIs and
-their behavior are unchanged.
+one property with explicit or omitted direction; it does not validate whether a
+particular endpoint supports that property, separator, or sort direction.
+Filter parsing APIs and their behavior are unchanged.
 
 `ParseSortSpecification(input)` parses a complete sort parameter with one or
 more comma-separated keys, including `name.desc,time.asc` as documented in the
@@ -224,7 +228,10 @@ publishing a result. Every error returns the exact zero `SortSpecification`
 with nil `Keys`, including errors in later keys. The existing 4096-byte limit
 covers the entire parameter including prefix and commas; the 64-component
 property depth limit applies separately to every key. The key grammar is shared
-with `ParseSortExpression`, whose single-key behavior and JSON remain unchanged.
+with `ParseSortExpression`, whose single-key cardinality and explicit-input
+JSON shape remain unchanged. Both APIs now accept valid keys without direction;
+this expands accepted input, and these keys expose an empty `Separator` in JSON
+while rendering canonically with `.desc`.
 The aggregate API retains mixed separators and duplicates as parser metadata;
 it does not establish endpoint support, server ordering semantics, field
 eligibility, normalization, or execution equivalence. Both sort APIs are
