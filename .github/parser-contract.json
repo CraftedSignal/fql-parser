@@ -5,7 +5,7 @@
     "go.mod"
   ],
   "evidence_files": {
-    "README.md": "7cc22babe6f9d4e48e67ba2f48176795bc63e93fc04fcdcffb6851ad80870e18",
+    "README.md": "5f7ba74bf3441136a88632f0dab5e6ed1267cd45e946c70eb09f8f203c10af74",
     "boolean_truth_table_test.go": "429a682a4a2959499d023039b7023ad2edaf7ba178aa05221b419b20cec80f00",
     "operands_test.go": "d65fc4c9cc9f2928f5d2b032def6ce280b451bf904f31a3c82ad27332874682a",
     "resource_limits_test.go": "31588181cdbe9d25a9b3b63849477b0b313d2beaa09168d245852580c1fbdeab",
@@ -20,9 +20,9 @@
     "fuzz_recovery_test.go": "5d9158aca6dbdd2c341a134cae0650fd3926f40e1920bbaa18bfc168e57f737a",
     "fuzz_test.go": "db5947d1fa0658059daaecfe5d0e0f241ac0d3fd1b176ff1778d572ec04c14ec",
     "semantic_roundtrip_fuzz_test.go": "672bac92f1610756dedf43d5abf1f91b76116f2a54d5186f488d6e854f6fa14b",
-    "sort.go": "b0b31bcbf3a8c1fc7e9630232d7f2a83ef3bb9e66cb71005eb196f97678b3457",
-    "sort_test.go": "26d102e583bf623e64d158ae29c53d7ce5c977294e18249854788b3aed2b8e48",
-    "sort_specification_test.go": "107fc46350f3160772741afdd3908b6971bb63e0172e9ef7533e26db17116339",
+    "sort.go": "be795eaeeb9a39f36b97f21db1699480debdfd45feeca0e7d653825d2e57428d",
+    "sort_test.go": "c599cf6cd477344c88b81536fb741b820a1c8165bec329362575132a5d947228",
+    "sort_specification_test.go": "235bd75cf785b1b260caa3ccd81849d634ba41d26fc3dc6bd1e87d71245c22c5",
     "compatibility_report_test.go": "0aefaee008eb7b3176ffd0c76da6df5f717d80685ba82768bef5b403dffea143",
     ".github/real-query-corpus.json": "77a08f14c6c999b9c0bbf27a4f0083d6642e4d96d92e927cd1c469d8d52d1c81",
     "compatibility_guide_test.go": "f30c5e56ef88cb38ee0b5fbed6a74245d818f9d108c02701d6d07787dedafd7c",
@@ -214,9 +214,9 @@
     },
     {
       "id": "fql.sort_specification",
-      "contract": "Standalone sort specifications retain ordered typed keys, one root prefix and exact authored root/key Source metadata; the legacy single-key API and JSON remain unchanged.",
+      "contract": "Standalone sort specifications retain ordered typed keys, one root prefix and exact authored root/key Source metadata. Both sort APIs accept valid bare property keys as descending with an empty authored separator; exact lowercase terminal .asc/.desc suffixes retain precedence. Empty separators render with canonical .desc. Existing explicit-input JSON and the legacy single-key cardinality remain unchanged.",
       "declared_status": "supported",
-      "doc_ref": "README.md:183-231 Sort expressions",
+      "doc_ref": "README.md:183-239 Sort expressions",
       "evidence": [
         {
           "path": "sort_specification_test.go",
@@ -255,13 +255,28 @@
         },
         {
           "path": "sort_specification_test.go",
-          "symbol": "TestSortSpecificationPreservesLegacyJSON",
-          "what_it_asserts": "Exact single-key JSON shape remains source/property/direction/separator/prefixed without aggregate fields."
+          "symbol": "TestSortSpecificationBareKeysUseDescendingAndCanonicalDot",
+          "what_it_asserts": "Public ParseSortSpecification expectations cover prefixed bare simple/nested keys, exact Source, descending direction, empty separator, canonical dot rendering, exact JSON and legacy single-key rejection of multiple keys."
+        },
+        {
+          "path": "sort_test.go",
+          "symbol": "TestParseSortExpressionAcceptsDocumentedSingleSortForms",
+          "what_it_asserts": "Public ParseSortExpression expectations cover bare simple/nested/prefixed keys, exact Source, descending direction, empty separator, exact lowercase .asc precedence, and valid host.ASC, host.asc.extra, hostname.ASC and hostname.ASCENDING bare property cases."
+        },
+        {
+          "path": "sort_test.go",
+          "symbol": "TestParseSortExpressionBareKeyJSONAndCanonicalString",
+          "what_it_asserts": "Checks public single-key bare parse fields, canonical .desc rendering and exact JSON with an empty authored separator."
         },
         {
           "path": "sort_test.go",
           "symbol": "TestParseSortExpressionRejectsMalformedExpressions",
-          "what_it_asserts": "Existing legacy single-key malformed and multiple-key rejection contract remains active."
+          "what_it_asserts": "Malformed property paths and explicit pipe-direction syntax remain rejected; comma-separated keys remain rejected by the legacy single-key API."
+        },
+        {
+          "path": "sort_specification_test.go",
+          "symbol": "TestSortSpecificationPreservesLegacyJSON",
+          "what_it_asserts": "Exact JSON for explicit single-key input remains unchanged."
         }
       ],
       "evidence_strength": [
