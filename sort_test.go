@@ -20,6 +20,14 @@ func TestParseSortExpressionAcceptsDocumentedSingleSortForms(t *testing.T) {
 		{name: "descending pipe", input: "posts.count|desc", property: "posts.count", direction: SortDescending, separator: SortPipe},
 		{name: "documented prefix", input: "sort:hostname.asc", property: "hostname", direction: SortAscending, separator: SortDot, prefixed: true},
 		{name: "authored case retained", input: "sort:Posts.Count|desc", property: "Posts.Count", direction: SortDescending, separator: SortPipe, prefixed: true},
+		{name: "bare key defaults descending", input: "hostname", property: "hostname", direction: SortDescending},
+		{name: "bare nested key defaults descending", input: "author.name", property: "author.name", direction: SortDescending},
+		{name: "prefixed bare key defaults descending", input: "sort:hostname", property: "hostname", direction: SortDescending, prefixed: true},
+		{name: "terminal lowercase suffix takes precedence", input: "host.asc", property: "host", direction: SortAscending, separator: SortDot},
+		{name: "uppercase suffix remains property", input: "host.ASC", property: "host.ASC", direction: SortDescending},
+		{name: "extra suffix remains property", input: "host.asc.extra", property: "host.asc.extra", direction: SortDescending},
+		{name: "uppercase hostname suffix remains property", input: "hostname.ASC", property: "hostname.ASC", direction: SortDescending},
+		{name: "long uppercase direction remains property", input: "hostname.ASCENDING", property: "hostname.ASCENDING", direction: SortDescending},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -27,7 +35,11 @@ func TestParseSortExpressionAcceptsDocumentedSingleSortForms(t *testing.T) {
 			if err != nil {
 				t.Fatalf("ParseSortExpression(%q): %v", tt.input, err)
 			}
-			if got.Property != tt.property || got.Direction != tt.direction || got.Separator != tt.separator || got.Prefixed != tt.prefixed || got.String() != tt.input {
+			wantString := tt.input
+			if tt.separator == "" {
+				wantString += ".desc"
+			}
+			if got.Source != tt.input || got.Property != tt.property || got.Direction != tt.direction || got.Separator != tt.separator || got.Prefixed != tt.prefixed || got.String() != wantString {
 				t.Fatalf("result = %+v, string %q", got, got.String())
 			}
 		})
@@ -36,13 +48,29 @@ func TestParseSortExpressionAcceptsDocumentedSingleSortForms(t *testing.T) {
 
 func TestParseSortExpressionRejectsMalformedExpressions(t *testing.T) {
 	for _, input := range []string{
-		"", "hostname", ".asc", "1host.asc", "host-name.asc", "host..name.asc", "host..name|desc", "host._name.asc", "host.|asc", "host.asc.extra", "host:asc", "sort:", "sort:sort:host.asc", "hostname.ASCENDING", "hostname.ASC", "SORT:hostname.asc", "host. asc", "host.asc ", "höst.asc", "host.αsc", "host,other.asc", "host.asc,other.desc",
+		"", ".asc", "1host.asc", "host-name.asc", "host..name.asc", "host..name|desc", "host._name.asc", "host.|asc", "host:asc", "sort:", "sort:sort:host.asc", "SORT:hostname.asc", "host. asc", "host.asc ", "höst.asc", "host.αsc", "host,other.asc", "host.asc,other.desc",
 	} {
 		t.Run(input, func(t *testing.T) {
 			if _, err := ParseSortExpression(input); err == nil {
 				t.Fatalf("ParseSortExpression(%q) unexpectedly succeeded", input)
 			}
 		})
+	}
+}
+
+func TestParseSortExpressionBareKeyJSONAndCanonicalString(t *testing.T) {
+	got, err := ParseSortExpression("sort:hostname")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := SortExpression{Source: "sort:hostname", Property: "hostname", Direction: SortDescending, Prefixed: true}
+	if got != want || got.String() != "sort:hostname.desc" {
+		t.Fatalf("got %#v, String() %q; want %#v and canonical dot rendering", got, got.String(), want)
+	}
+	raw, err := json.Marshal(got)
+	const expectedJSON = `{"source":"sort:hostname","property":"hostname","direction":"desc","separator":"","prefixed":true}`
+	if err != nil || string(raw) != expectedJSON {
+		t.Fatalf("JSON = %s, %v; want %s", raw, err, expectedJSON)
 	}
 }
 

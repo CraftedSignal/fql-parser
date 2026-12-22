@@ -49,7 +49,11 @@ func (s SortExpression) String() string {
 		rendered.WriteString("sort:")
 	}
 	rendered.WriteString(s.Property)
-	rendered.WriteString(string(s.Separator))
+	separator := s.Separator
+	if separator == "" {
+		separator = SortDot
+	}
+	rendered.WriteString(string(separator))
 	rendered.WriteString(string(s.Direction))
 	return rendered.String()
 }
@@ -107,26 +111,29 @@ func ParseSortExpressionContext(ctx context.Context, input string) (SortExpressi
 func parseSortKey(ctx context.Context, body string) (SortKey, error) {
 	separatorIndex := -1
 	separator := byte(0)
+	directionText := ""
 	if pipeIndex := strings.IndexByte(body, '|'); pipeIndex >= 0 {
 		if strings.LastIndexByte(body, '|') != pipeIndex {
 			return SortKey{}, fmt.Errorf("sort expression must contain one property-direction separator")
 		}
 		separatorIndex, separator = pipeIndex, '|'
-	} else {
+		directionText = body[pipeIndex+1:]
+	} else if strings.HasSuffix(body, ".asc") || strings.HasSuffix(body, ".desc") {
 		separatorIndex = strings.LastIndexByte(body, '.')
 		separator = '.'
-	}
-	if separatorIndex < 0 {
-		return SortKey{}, fmt.Errorf("sort expression requires a property-direction separator")
+		directionText = body[separatorIndex+1:]
 	}
 	if separatorIndex == 0 {
 		return SortKey{}, fmt.Errorf("sort property is empty")
 	}
-	if separator == '|' && strings.Contains(body[separatorIndex+1:], ".") {
+	if separator == '|' && strings.Contains(directionText, ".") {
 		return SortKey{}, fmt.Errorf("pipe sort direction cannot contain trailing syntax")
 	}
 
-	property := body[:separatorIndex]
+	property := body
+	if separatorIndex > 0 {
+		property = body[:separatorIndex]
+	}
 	if property == "" {
 		return SortKey{}, fmt.Errorf("sort property is empty")
 	}
@@ -151,17 +158,20 @@ func parseSortKey(ctx context.Context, body string) (SortKey, error) {
 	if strings.Count(property, ".")+1 > MaxSortPropertyDepth {
 		return SortKey{}, fmt.Errorf("sort property exceeds maximum path depth %d", MaxSortPropertyDepth)
 	}
-	directionText := body[separatorIndex+1:]
-	var direction SortDirection
+	direction := SortDescending
 	switch {
 	case directionText == "asc":
 		direction = SortAscending
 	case directionText == "desc":
 		direction = SortDescending
-	default:
+	case separatorIndex >= 0:
 		return SortKey{}, fmt.Errorf("invalid sort direction %q: want asc or desc", directionText)
 	}
-	return SortKey{Source: body, Property: property, Direction: direction, Separator: SortSeparator(string(separator))}, nil
+	var sortSeparator SortSeparator
+	if separatorIndex >= 0 {
+		sortSeparator = SortSeparator(string(separator))
+	}
+	return SortKey{Source: body, Property: property, Direction: direction, Separator: sortSeparator}, nil
 }
 
 func validateSortComponent(ctx context.Context, component string) error {
@@ -206,7 +216,11 @@ type SortSpecification struct {
 
 // String renders current structured fields independently of authored Source.
 func (s SortKey) String() string {
-	return s.Property + string(s.Separator) + string(s.Direction)
+	separator := s.Separator
+	if separator == "" {
+		separator = SortDot
+	}
+	return s.Property + string(separator) + string(s.Direction)
 }
 
 // String mechanically renders the current prefix and ordered keys, without

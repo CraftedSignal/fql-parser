@@ -24,6 +24,29 @@ func TestSortSpecificationOrderedFields(t *testing.T) {
 	}
 }
 
+func TestSortSpecificationBareKeysUseDescendingAndCanonicalDot(t *testing.T) {
+	input := "sort:hostname,author.name"
+	want := SortSpecification{Source: input, Prefixed: true, Keys: []SortKey{
+		{Source: "hostname", Property: "hostname", Direction: SortDescending},
+		{Source: "author.name", Property: "author.name", Direction: SortDescending},
+	}}
+	got, err := ParseSortSpecification(input)
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %#v, %v; want %#v", got, err, want)
+	}
+	if got.String() != "sort:hostname.desc,author.name.desc" {
+		t.Fatalf("String() = %q", got.String())
+	}
+	raw, err := json.Marshal(got)
+	const expectedJSON = `{"source":"sort:hostname,author.name","prefixed":true,"keys":[{"source":"hostname","property":"hostname","direction":"desc","separator":""},{"source":"author.name","property":"author.name","direction":"desc","separator":""}]}`
+	if err != nil || string(raw) != expectedJSON {
+		t.Fatalf("JSON = %s, %v; want %s", raw, err, expectedJSON)
+	}
+	if _, err := ParseSortExpression(input); err == nil {
+		t.Fatal("legacy single-key API accepted multiple keys")
+	}
+}
+
 func TestSortSpecificationFiniteForms(t *testing.T) {
 	keys := []SortKey{
 		{"name.asc", "name", SortAscending, SortDot},
@@ -113,9 +136,8 @@ func TestSortSpecificationMutationJSONAndMechanicalString(t *testing.T) {
 func TestSortSpecificationRejectsAtomically(t *testing.T) {
 	for _, input := range []string{
 		"", "sort:", ",name.asc", "name.asc,", "name.asc,,time.desc",
-		"bad,name.asc", "name.asc,bad,time.desc", "name.asc,bad",
 		"sort:sort:name.asc", "name.asc,sort:time.desc", "SORT:name.asc", " name.asc", "name.asc, time.desc", "name.asc,time.desc ",
-		"name.ASC,time.desc", "name.asc,time.DESC", "name.asc,host..name.desc", "name.asc,host._name|asc", "name.asc,host.|asc", "name.asc,time||desc", "name.asc,time|desc.extra", "name.asc,1host.desc", "name.asc,höst.desc", "name.asc,na\xffme.asc",
+		"name.asc,host..name.desc", "name.asc,host._name|asc", "name.asc,host.|asc", "name.asc,time||desc", "name.asc,time|desc.extra", "name.asc,1host.desc", "name.asc,höst.desc", "name.asc,na\xffme.asc",
 	} {
 		got, err := ParseSortSpecification(input)
 		if err == nil || !reflect.DeepEqual(got, SortSpecification{}) {
