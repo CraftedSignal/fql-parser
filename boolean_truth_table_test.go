@@ -50,6 +50,86 @@ func TestBooleanSemanticTruthTables(t *testing.T) {
 	}
 }
 
+// TestRetainedProviderGuidePositiveEqualityAlternatives independently checks
+// the guide's documented filter using present scalar strings. The expected
+// rows come from the prose "Groups that are dev or test, and are also moderate
+// impact" and its positive equality/Boolean operator definitions, not from
+// parser conditions or a normalized rendering.
+// Source: testdata/provider-guide.md:170 (pinned CrowdStrike provider guide).
+func TestRetainedProviderGuidePositiveEqualityAlternatives(t *testing.T) {
+	query := `(environment:'dev',environment:'test')+business_impact:'moderate'`
+	rows := []struct {
+		environment, impact string
+		want                bool
+	}{
+		{"dev", "moderate", true},
+		{"dev", "low", false},
+		{"test", "moderate", true},
+		{"test", "low", false},
+		{"prod", "moderate", false},
+		{"prod", "low", false},
+	}
+	result := AnalyzeQuery(query)
+	if len(result.Errors) != 0 || result.ExpressionIncomplete || result.Expression == nil {
+		t.Fatalf("analysis errors=%v incomplete=%t expression=%#v", result.Errors, result.ExpressionIncomplete, result.Expression)
+	}
+	if result.Expression.Operator != "and" || len(result.Expression.Children) != 2 {
+		t.Fatalf("expression=%#v, want grouped OR followed by AND", result.Expression)
+	}
+	for _, row := range rows {
+		values := map[string]string{
+			"environment":     row.environment,
+			"business_impact": row.impact,
+		}
+		got := evaluateRetainedStringEquality(t, result.Expression, values)
+		if got != row.want {
+			t.Errorf("environment=%q business_impact=%q: got %t want %t", row.environment, row.impact, got, row.want)
+		}
+	}
+}
+
+func evaluateRetainedStringEquality(t *testing.T, expression *SemanticExpression, values map[string]string) bool {
+	t.Helper()
+	if expression == nil {
+		t.Fatal("nil expression")
+		return false
+	}
+	switch expression.Operator {
+	case "condition":
+		condition := expression.Condition
+		if condition == nil || condition.Operator != ":" || condition.Negated || len(condition.Alternatives) != 0 || len(expression.Children) != 0 {
+			t.Fatalf("expected a positive scalar string equality leaf, got %#v", expression)
+		}
+		actual, ok := values[condition.Field]
+		if !ok {
+			t.Fatalf("unexpected equality field %q", condition.Field)
+		}
+		return actual == condition.Value
+	case "group":
+		if len(expression.Children) != 1 {
+			t.Fatalf("group has %d children, want 1", len(expression.Children))
+		}
+		return evaluateRetainedStringEquality(t, expression.Children[0], values)
+	case "and", "or":
+		if len(expression.Children) < 2 {
+			t.Fatalf("%s has %d children, want at least 2", expression.Operator, len(expression.Children))
+		}
+		got := expression.Operator == "and"
+		for _, child := range expression.Children {
+			value := evaluateRetainedStringEquality(t, child, values)
+			if expression.Operator == "and" {
+				got = got && value
+			} else {
+				got = got || value
+			}
+		}
+		return got
+	default:
+		t.Fatalf("unexpected expression operator %q", expression.Operator)
+		return false
+	}
+}
+
 func evaluateBooleanOracle(t *testing.T, e *SemanticExpression, fields map[string]bool) bool {
 	t.Helper()
 	if e == nil {
